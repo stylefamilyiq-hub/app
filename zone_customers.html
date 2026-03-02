@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة العملاء والتحليل | Style Family</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body { font-family: 'Tajawal', sans-serif; background-color: #09090b; color: #f4f4f5; padding-bottom: 100px; }
+        :root { --rust: #c25d33; }
+        
+        .glass-panel { background: #18181b; border: 1px solid #27272a; border-radius: 16px; overflow: hidden; }
+        .customer-row { border-bottom: 1px solid #27272a; transition: 0.2s; }
+        .customer-row:last-child { border-bottom: none; }
+        .customer-row:hover { background: #27272a50; }
+        
+        /* ألوان الصفوف حسب التصنيف */
+        .row-risk { background: rgba(239, 68, 68, 0.05) !important; border-right: 3px solid #ef4444; }
+        .row-vip { background: rgba(245, 158, 11, 0.05) !important; border-right: 3px solid #fbbf24; }
+
+        .action-btn { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; transition: 0.2s; }
+        .btn-wa { background: #25D36620; color: #25D366; border: 1px solid #25D36640; }
+        .btn-block { background: #ef444420; color: #ef4444; border: 1px solid #ef444440; }
+        .btn-edit { background: #3b82f620; color: #3b82f6; border: 1px solid #3b82f640; }
+        .btn-reset { background: #f59e0b20; color: #f59e0b; border: 1px solid #f59e0b40; }
+        
+        .nav-tab { cursor: pointer; padding: 10px 20px; border-bottom: 2px solid transparent; color: #71717a; font-weight: bold; font-size: 12px; transition: 0.3s; }
+        .nav-tab.active { color: var(--rust); border-bottom-color: var(--rust); }
+
+        /* حقول البحث والفرز */
+        .search-box { background: #18181b; border: 1px solid #27272a; padding: 12px 15px; border-radius: 12px; width: 100%; color: white; outline: none; font-size: 13px; transition: 0.3s; }
+        .search-box:focus { border-color: var(--rust); box-shadow: 0 0 0 2px rgba(194, 93, 51, 0.2); }
+        
+        /* شارات الأرقام */
+        .stat-badge { font-size: 9px; padding: 2px 6px; border-radius: 4px; font-weight: bold; margin-left: 2px; }
+        .badge-success { background: #064e3b; color: #34d399; }
+        .badge-fail { background: #450a0a; color: #f87171; }
+        
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(5px); }
+        .modal-overlay.active { display: flex; }
+    </style>
+</head>
+<body>
+
+    <div class="sticky top-0 bg-[#09090b]/90 backdrop-blur-md z-50 border-b border-zinc-800 p-4">
+        <div class="flex justify-between items-center mb-4">
+            <h1 class="font-black text-xl text-white">تحليل العملاء <span class="text-rust text-sm" id="total-count">(0)</span></h1>
+            <button onclick="location.reload()" class="bg-zinc-800 w-8 h-8 rounded-full flex items-center justify-center text-zinc-400"><i class="fas fa-sync-alt"></i></button>
+        </div>
+        
+        <div class="flex gap-2 mb-2">
+            <div class="flex-1">
+                <input type="text" id="search-input" oninput="filterCustomers()" placeholder="🔍 ابحث بالاسم أو الرقم..." class="search-box">
+            </div>
+            <div class="w-1/3">
+                <select id="sort-select" onchange="filterCustomers()" class="search-box cursor-pointer text-xs font-bold text-rust">
+                    <option value="default">🔃 افتراضي</option>
+                    <option value="money">💰 الأكثر صرفاً (Big Boss)</option>
+                    <option value="success">✅ الأكثر طلباً (ناجح)</option>
+                    <option value="returned">⚠️ الأكثر رفضاً (مشاكل)</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="flex items-center mt-4 border-b border-zinc-800">
+            <div class="nav-tab active" onclick="switchTab('active')">النشطين</div>
+            <div class="nav-tab" onclick="switchTab('blocked')">المحظורים 🚫</div>
+            
+            <button onclick="openOfferModal()" class="mr-auto bg-gradient-to-r from-yellow-600 to-yellow-800 text-white px-4 py-1.5 rounded-lg text-[10px] font-bold shadow-lg hover:scale-105 transition flex items-center gap-1">
+                <i class="fas fa-bullhorn"></i> إرسال عرض
+            </button>
+        </div>
+    </div>
+
+    <main class="p-4">
+        <div class="glass-panel">
+            <table class="w-full text-right">
+                <thead class="bg-zinc-900/50 text-zinc-500 text-[10px] font-bold">
+                    <tr>
+                        <th class="p-3">العميل</th>
+                        <th class="p-3">الأداء المالي</th>
+                        <th class="p-3 text-center">إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="customers-list">
+                    <tr><td colspan="3" class="text-center p-10 text-zinc-600 text-xs">جاري تحليل البيانات...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <div id="edit-modal" class="modal-overlay">
+        <div class="bg-[#18181b] w-full max-w-sm rounded-2xl border border-zinc-800 p-6">
+            <h3 class="text-white font-black text-lg mb-4 text-center">تعديل بيانات العميل</h3>
+            <input type="hidden" id="edit-id">
+            <div class="space-y-3">
+                <div><label class="text-[10px] text-rust font-bold px-1">الاسم</label><input type="text" id="edit-name" class="search-box"></div>
+                <div><label class="text-[10px] text-rust font-bold px-1">رقم الهاتف (غير قابل للتعديل)</label><input type="text" id="edit-phone" class="search-box opacity-50 cursor-not-allowed" readonly></div>
+                <div><label class="text-[10px] text-rust font-bold px-1">الرمز السري</label><input type="text" id="edit-passcode" class="search-box text-center tracking-widest font-mono"></div>
+                <div><label class="text-[10px] text-rust font-bold px-1">العنوان</label><input type="text" id="edit-address" class="search-box"></div>
+            </div>
+            <div class="flex gap-2 mt-6">
+                <button onclick="saveCustomer()" class="flex-1 bg-rust text-white py-3 rounded-xl font-bold text-sm">حفظ</button>
+                <button onclick="closeModal('edit-modal')" class="flex-1 bg-zinc-800 text-zinc-400 py-3 rounded-xl font-bold text-sm">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="offer-modal" class="modal-overlay">
+        <div class="bg-[#18181b] w-full max-w-sm rounded-2xl border border-zinc-800 p-6 text-center">
+            <div class="w-14 h-14 bg-yellow-500/10 text-yellow-500 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl border border-yellow-500/20">
+                <i class="fas fa-gift"></i>
+            </div>
+            <h3 class="text-white font-black text-lg mb-1">إرسال عرض جماعي</h3>
+            <p class="text-zinc-500 text-[10px] mb-4">اكتب رسالتك وانسخ أرقام العملاء لإرسالها عبر واتساب</p>
+            
+            <textarea id="offer-text" rows="3" class="search-box mb-3 text-right" placeholder="مثلاً: خصم 20% على كل المعروضات لفترة محدودة!"></textarea>
+            
+            <input type="url" id="offer-link" class="search-box mb-4 text-right ltr" placeholder="رابط العرض (اختياري) https://..." dir="ltr">
+            
+            <div class="space-y-2">
+                <button onclick="copyAllNumbers()" class="w-full bg-zinc-800 text-white py-3 rounded-xl font-bold text-xs border border-zinc-700 hover:bg-zinc-700 flex items-center justify-center gap-2">
+                    <i class="fas fa-copy text-rust"></i> نسخ أرقام العملاء النشطين
+                </button>
+                <button onclick="sendOfferViaWa()" class="w-full bg-[#25D366] text-white py-3 rounded-xl font-bold text-xs shadow-lg flex items-center justify-center gap-2">
+                    <i class="fab fa-whatsapp"></i> فتح واتساب وتجهيز الرسالة
+                </button>
+            </div>
+            <button onclick="closeModal('offer-modal')" class="mt-4 text-zinc-600 text-[10px] font-bold">إغلاق</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, onSnapshot, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = { apiKey: "AIzaSyCyEE_ZhEy3nHCnsTbc_NTomf4mynaCNhk", authDomain: "style-family-store.firebaseapp.com", projectId: "style-family-store", storageBucket: "style-family-store.firebasestorage.app", messagingSenderId: "762312513255", appId: "1:762312513255:web:1097f9c2446a7fd1bdb442" };
+        const app = initializeApp(firebaseConfig); const db = getFirestore(app);
+
+        let allCustomers = [];
+        let customerStats = {}; 
+        let currentTab = 'active';
+
+        // 1. جلب العملاء
+        onSnapshot(collection(db, "customers"), (snapshot) => {
+            allCustomers = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            filterCustomers();
+        });
+
+        // 2. تحليل الطلبات وبناء الإحصائيات
+        onSnapshot(collection(db, "orders"), (snapshot) => {
+            customerStats = {};
+            snapshot.forEach(doc => {
+                const data = doc.data();
+                if(data.phone) {
+                    const cleanPhone = data.phone.trim();
+                    if(!customerStats[cleanPhone]) {
+                        customerStats[cleanPhone] = { total: 0, success: 0, returned: 0, money: 0 };
+                    }
+                    
+                    customerStats[cleanPhone].total++;
+
+                    if (['تم التوصيل', 'المكتملة', 'واصل'].includes(data.status)) {
+                        customerStats[cleanPhone].success++;
+                        customerStats[cleanPhone].money += Number(data.totalAmount || 0);
+                    } else if (['المسترجعة', 'مرفوض', 'ملغى'].includes(data.status)) {
+                        customerStats[cleanPhone].returned++;
+                    }
+                }
+            });
+            filterCustomers();
+        });
+
+        // 3. دالة الفلترة والفرز المتقدمة
+        window.filterCustomers = () => {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const sortType = document.getElementById('sort-select').value;
+            const listBody = document.getElementById('customers-list');
+            
+            // أ) التصفية
+            let filtered = allCustomers.filter(c => {
+                const isBlocked = c.status === 'blocked';
+                const tabMatch = currentTab === 'blocked' ? isBlocked : !isBlocked;
+                const searchMatch = (c.name || '').toLowerCase().includes(query) || (c.phone || '').includes(query);
+                return tabMatch && searchMatch;
+            });
+
+            // ب) الفرز (Sorting)
+            filtered.sort((a, b) => {
+                const phoneA = a.phone ? a.phone.trim() : '';
+                const phoneB = b.phone ? b.phone.trim() : '';
+                const statsA = customerStats[phoneA] || { money: 0, success: 0, returned: 0 };
+                const statsB = customerStats[phoneB] || { money: 0, success: 0, returned: 0 };
+
+                if (sortType === 'money') return statsB.money - statsA.money; // تنازلي حسب المبلغ
+                if (sortType === 'success') return statsB.success - statsA.success; // تنازلي حسب النجاح
+                if (sortType === 'returned') return statsB.returned - statsA.returned; // تنازلي حسب المشاكل
+                return 0; // الافتراضي
+            });
+
+            document.getElementById('total-count').innerText = `(${filtered.length})`;
+
+            if (filtered.length === 0) {
+                listBody.innerHTML = `<tr><td colspan="3" class="text-center p-10 text-zinc-600 text-xs">لا يوجد بيانات مطابقة</td></tr>`;
+                return;
+            }
+
+            listBody.innerHTML = filtered.map(c => {
+                const cleanPhone = c.phone ? c.phone.trim() : '';
+                const stats = customerStats[cleanPhone] || { total: 0, success: 0, returned: 0, money: 0 };
+                
+                // تصنيف الحالة
+                let rowClass = '';
+                let statusIcon = '';
+                
+                // خطر: راجعات > 50%
+                const returnRate = stats.total > 0 ? (stats.returned / stats.total) : 0;
+                if (stats.total > 2 && returnRate >= 0.5) {
+                    rowClass = 'row-risk';
+                    statusIcon = '<i class="fas fa-exclamation-triangle text-red-500 ml-1" title="نسبة رفض عالية"></i>';
+                }
+
+                // هامور: اشترى بأكثر من 500 ألف
+                if (stats.money > 500000) {
+                    rowClass = 'row-vip';
+                    statusIcon = '<i class="fas fa-gem text-yellow-500 ml-1" title="عميل مميز"></i>';
+                }
+
+                return `
+                <tr class="customer-row ${rowClass}">
+                    <td class="p-3">
+                        <div class="flex items-center">
+                            ${statusIcon}
+                            <div>
+                                <div class="text-white font-bold text-xs">${c.name || 'بدون اسم'}</div>
+                                <div class="text-[10px] text-zinc-500 font-mono mt-0.5">${c.phone}</div>
+                                <div class="text-[9px] text-rust font-mono bg-rust/10 inline-block px-1.5 rounded mt-1">Pass: ${c.passcode || '---'}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="p-3">
+                        <div class="flex flex-col gap-1">
+                            <div class="flex items-center text-[9px] text-zinc-400">
+                                <span class="badge-success ml-1">${stats.success}✅</span>
+                                <span class="badge-fail ml-1">${stats.returned}❌</span>
+                                <span>(مجموع: ${stats.total})</span>
+                            </div>
+                            <div class="text-xs font-black text-emerald-500">
+                                💵 ${stats.money.toLocaleString()}
+                            </div>
+                            <div class="text-[9px] text-zinc-500 truncate max-w-[120px]">
+                                <i class="fas fa-map-marker-alt"></i> ${c.province || '-'} - ${c.address || ''}
+                            </div>
+                        </div>
+                    </td>
+                    <td class="p-3">
+                        <div class="flex justify-center gap-2">
+                            <button onclick="openWhatsApp('${c.phone}')" class="action-btn btn-wa"><i class="fab fa-whatsapp"></i></button>
+                            <button onclick="resetCustomerPass('${c.id}', '${c.name}')" class="action-btn btn-reset" title="تصفير الرمز"><i class="fas fa-key"></i></button>
+                            <button onclick="openEditModal('${c.id}')" class="action-btn btn-edit"><i class="fas fa-pen"></i></button>
+                            ${c.status === 'blocked' ? `<button onclick="toggleBlock('${c.id}', 'active')" class="action-btn bg-emerald-500/20 text-emerald-500 border border-emerald-500/40"><i class="fas fa-check"></i></button>` : `<button onclick="toggleBlock('${c.id}', 'blocked')" class="action-btn btn-block"><i class="fas fa-ban"></i></button>`}
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        };
+
+        window.resetCustomerPass = async (id, name) => {
+            if(confirm(`تصفير الرمز للعميل "${name}" إلى 112233؟`)) {
+                try {
+                    await updateDoc(doc(db, "customers", id), { passcode: "112233" });
+                    Swal.fire({ title: 'تم التصفير ✅', icon: 'success', toast: true, position: 'top-end', showConfirmButton: false, timer: 2000, background: '#18181b', color: '#fff' });
+                } catch(e) { alert("حدث خطأ"); }
+            }
+        };
+
+        window.switchTab = (tab) => {
+            currentTab = tab;
+            document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+            event.target.classList.add('active');
+            filterCustomers();
+        };
+
+        window.openWhatsApp = (phone) => {
+            if(!phone) return;
+            let cleanPhone = phone.replace(/^0/, ''); 
+            window.open(`https://wa.me/964${cleanPhone}`, '_blank');
+        };
+
+        window.toggleBlock = async (id, newStatus) => {
+            if(confirm(newStatus === 'blocked' ? "حظر هذا العميل؟" : "فك الحظر؟")) {
+                try { await updateDoc(doc(db, "customers", id), { status: newStatus }); } catch(e) { alert("خطأ"); }
+            }
+        };
+
+        window.openEditModal = (id) => {
+            const customer = allCustomers.find(c => c.id === id);
+            if(!customer) return;
+            document.getElementById('edit-id').value = id;
+            document.getElementById('edit-name').value = customer.name || '';
+            document.getElementById('edit-phone').value = customer.phone || '';
+            document.getElementById('edit-passcode').value = customer.passcode || '';
+            document.getElementById('edit-address').value = customer.address || '';
+            document.getElementById('edit-modal').classList.add('active');
+        };
+
+        window.closeModal = (id) => document.getElementById(id).classList.remove('active');
+
+        window.saveCustomer = async () => {
+            try {
+                await updateDoc(doc(db, "customers", document.getElementById('edit-id').value), {
+                    name: document.getElementById('edit-name').value,
+                    passcode: document.getElementById('edit-passcode').value,
+                    address: document.getElementById('edit-address').value
+                });
+                closeModal('edit-modal');
+                Swal.fire({ title: 'تم الحفظ', icon: 'success', toast: true, position: 'top-end', showConfirmButton: false, timer: 1500, background: '#18181b', color: '#fff' });
+            } catch(e) { alert("خطأ في الحفظ"); }
+        };
+
+        // --- دوال العروض ---
+        window.openOfferModal = () => document.getElementById('offer-modal').classList.add('active');
+
+        window.copyAllNumbers = () => {
+            const phones = allCustomers.filter(c => c.status !== 'blocked' && c.phone).map(c => c.phone).join(',');
+            if(!phones) return alert("لا يوجد عملاء");
+            navigator.clipboard.writeText(phones).then(() => {
+                Swal.fire({ title: 'تم نسخ الأرقام! 📋', icon: 'success', background: '#18181b', color: '#fff' });
+            });
+        };
+
+        window.sendOfferViaWa = () => {
+            const text = document.getElementById('offer-text').value;
+            const link = document.getElementById('offer-link').value.trim();
+            if(!text) return alert("اكتب النص أولاً");
+            let finalMsg = text;
+            if(link) finalMsg += `\n\nرابط العرض: ${link}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(finalMsg)}`, '_blank');
+        };
+
+    </script>
+</body>
+</html>

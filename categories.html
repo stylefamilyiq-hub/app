@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Style Family | المتجر</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        (function() {
+            const savedBg = localStorage.getItem('sf_bg_theme') || '#ffffff';
+            const savedColor = localStorage.getItem('sf_theme_color');
+            
+            document.documentElement.style.setProperty('--bg-main', savedBg);
+            
+            if(savedBg === '#ffffff') {
+                document.documentElement.classList.add('light-mode');
+            } else {
+                document.documentElement.classList.remove('light-mode');
+            }
+            
+            if(savedColor) document.documentElement.style.setProperty('--rust', savedColor);
+        })();
+    </script>
+
+    <style>
+        :root { --rust: #c25d33; --bg-main: #ffffff; }
+
+        body { 
+            font-family: 'Tajawal', sans-serif; 
+            background-color: var(--bg-main); 
+            color: #f4f4f5; 
+            margin: 0; 
+            overflow-x: hidden; 
+            transition: background-color 0.5s ease, color 0.3s;
+        }
+
+        /* --- الوضع النهاري (Light Mode) --- */
+        html.light-mode body { color: #18181b; }
+        html.light-mode .text-white { color: #18181b !important; }
+        html.light-mode .text-zinc-300 { color: #52525b !important; }
+        html.light-mode .text-zinc-500 { color: #71717a !important; }
+        html.light-mode .text-zinc-600 { color: #52525b !important; }
+        
+        /* القائمة الجانبية في الوضع الفاتح */
+        html.light-mode .sidebar-nav { background: rgba(255, 255, 255, 0.85) !important; border-left: 1px solid #e4e4e7 !important; }
+        html.light-mode .sidebar-item { border-bottom: 1px solid #e4e4e7 !important; color: #71717a; }
+        html.light-mode .sticky-group { background: var(--bg-main) !important; border-bottom: 1px solid #e4e4e7 !important; }
+        
+        /* عناصر البحث والفلتر */
+        html.light-mode .search-chip { background: #f4f4f5 !important; border: 1px solid #e4e4e7 !important; }
+        html.light-mode .search-select { color: #18181b !important; }
+        html.light-mode #min-th, html.light-mode #max-th { color: #18181b !important; border-bottom-color: #d4d4d8 !important; }
+        
+        /* كرت المنتج */
+        html.light-mode .p-card { background: #ffffff !important; border: 1px solid #e4e4e7 !important; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        html.light-mode .p-code-bar { background: #f4f4f5 !important; color: #71717a !important; border-bottom: 1px solid #e4e4e7 !important; }
+        html.light-mode .p-details { border-top: 1px solid #f4f4f5; }
+        html.light-mode .fa-arrow-right, html.light-mode .fa-bag-shopping, html.light-mode .fa-magnifying-glass { color: #52525b !important; }
+        html.light-mode .sub-cat-row { border-top: 1px solid #e4e4e7 !important; }
+        html.light-mode .sub-cat-ring { border: 2px solid #e4e4e7; background: #fff; }
+        html.light-mode .sub-cat-text { color: #52525b !important; }
+        html.light-mode footer { border-top: 1px solid #e4e4e7 !important; background: #f9fafb !important; }
+
+        /* --- التصميم الأساسي --- */
+        .sidebar-nav { position: fixed; right: 0; top: 0; bottom: 0; width: 90px; background: rgba(24, 24, 27, 0.6); border-left: 1px solid #27272a; z-index: 2000; overflow-y: auto; scrollbar-width: none; backdrop-filter: blur(10px); transition: background 0.3s; }
+        .sidebar-item { padding: 20px 5px; text-align: center; cursor: pointer; font-size: 10px; color: #a1a1aa; font-weight: 700; border-right: 4px solid transparent; border-bottom: 1px solid #27272a; transition: 0.3s; }
+        .sidebar-item.active { border-right-color: var(--rust); color: var(--rust) !important; background: rgba(194, 93, 51, 0.1); font-weight: 900; }
+
+        .sticky-group { position: fixed; top: 0; right: 90px; left: 0; z-index: 1000; background: var(--bg-main); border-bottom: 1px solid #27272a; transition: background-color 0.5s ease; }
+        .header-box { height: 65px; display: flex; align-items: center; padding: 0 15px; }
+        .app-logo { height: 38px; width: auto; object-fit: contain; filter: drop-shadow(0 0 5px rgba(0,0,0,0.5)); }
+
+        .sub-cats-row { display: flex; gap: 12px; overflow-x: auto; padding: 10px 15px; scrollbar-width: none; background: transparent; border-top: 1px solid #27272a; min-height: 90px; }
+        .sub-cat-node { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; width: 55px; }
+        .sub-cat-ring { width: 52px; height: 52px; border-radius: 50%; padding: 2px; border: 2px solid #27272a; overflow: hidden; background: #18181b; }
+        .sub-cat-node.active .sub-cat-ring { border-color: var(--rust) !important; }
+        .sub-cat-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+        .story-logo-fit { object-fit: contain !important; padding: 4px; }
+        .sub-cat-text { font-size: 8px; font-weight: 800; margin-top: 5px; color: #d4d4d8; text-align: center; }
+
+        .search-wrapper { display: flex; gap: 10px; overflow-x: auto; padding: 12px 15px; background: transparent; border-top: 1px solid #27272a; scrollbar-width: none; align-items: center; }
+        .search-chip { flex-shrink: 0; background: #18181b; border: 1px solid #27272a; border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; gap: 8px; }
+        .search-select { background: transparent; border: none; outline: none; font-size: 11px; font-weight: 700; color: #f4f4f5; }
+        
+        .price-toggle-box { display: flex; align-items: center; gap: 6px; overflow: hidden; max-width: 0; transition: max-width 0.4s ease; }
+        .price-toggle-box.open { max-width: 400px; margin-right: 5px; }
+        #min-th, #max-th { color: white; background: transparent; }
+
+        .main-content { margin-right: 90px; padding-top: 130px; transition: padding-top 0.3s ease; min-height: 100vh; display: flex; flex-direction: column; }
+        .products-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 10px; flex: 1; }
+
+        .p-card { background: #18181b; border-radius: 12px; border: 1px solid #27272a; overflow: hidden; position: relative; display: flex; flex-direction: column; transition: 0.3s; }
+        .p-code-bar { background: #27272a; color: #a1a1aa; font-size: 8px; font-weight: 800; padding: 4px 8px; border-bottom: 1px solid #3f3f46; text-align: center; }
+        .p-details { padding: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 4px; }
+        .p-name-side { flex: 1; text-align: right; }
+        .p-price-side { text-align: left; min-width: 70px; }
+
+        footer { background: rgba(0,0,0,0.2); border-top: 1px solid #27272a; padding: 30px 15px; text-align: center; margin-top: auto; }
+        .hidden { display: none !important; }
+        .sale-tag { position: absolute; top: 10px; left: 10px; background: #ef4444; color: white; font-size: 9px; font-weight: 900; padding: 3px 8px; border-radius: 6px; z-index: 10; display: flex; flex-direction: column; align-items: center; line-height: 1; box-shadow: 0 4px 8px rgba(0,0,0,0.3); }
+        .fa-arrow-right, .fa-bag-shopping, .fa-magnifying-glass { color: #d4d4d8; transition: 0.3s; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar-nav">
+        <div class="sidebar-item active" onclick="ui_switchMainCat('recommended', this)">نوصي به</div>
+        <div class="sidebar-item" onclick="ui_switchMainCat('all', this)">أحدث المنتجات</div>
+        <div id="main-cats-list"></div>
+    </aside>
+
+    <div id="sticky-top" class="sticky-group">
+        <header class="header-box">
+            <div class="flex justify-between items-center w-full">
+                <button onclick="history.back()"><i class="fa-solid fa-arrow-right text-lg"></i></button>
+                <img id="global-logo" src="" class="app-logo">
+                <div class="relative" onclick="location.href='cart.html'">
+                    <i class="fa-solid fa-bag-shopping text-2xl"></i>
+                    <span id="cart-counter" class="absolute -top-1 -left-1 bg-red-500 text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-bold">0</span>
+                </div>
+            </div>
+        </header>
+        <div id="sub-cats-bar" class="sub-cats-row hidden"></div>
+        <div class="search-wrapper" id="unified-search">
+            <div class="search-chip" style="min-width: 250px;">
+                <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                <input type="text" id="global-search" placeholder="بحث بالاسم أو الكود..." oninput="filterAndRender()" class="search-select w-full">
+            </div>
+            <div id="disc-filter-box" class="search-chip"><select id="f-discount" onchange="filterAndRender()" class="search-select"><option value="0">كل العروض</option><option value="25">25%+</option><option value="50">50%+</option></select></div>
+            <div class="search-chip cursor-pointer" onclick="document.getElementById('price-area').classList.toggle('open')"><span class="text-[10px] font-black text-zinc-300">السعر</span><div id="price-area" class="price-toggle-box" onclick="event.stopPropagation()"><input type="number" id="min-th" placeholder="من" oninput="filterAndRender()" class="search-select w-8 text-center border-b border-zinc-600"><select id="min-hun" onchange="filterAndRender()" class="search-select w-10 text-[9px]"><option value="000">000</option><option value="500">500</option></select><input type="number" id="max-th" placeholder="إلى" oninput="filterAndRender()" class="search-select w-8 text-center border-b border-zinc-600"><select id="max-hun" onchange="filterAndRender()" class="search-select w-10 text-[9px]"><option value="000">000</option><option value="500">500</option></select></div></div>
+            <div class="search-chip"><select id="f-season" onchange="filterAndRender()" class="search-select"><option value="">الموسم</option></select></div>
+            <div class="search-chip"><select id="f-color" onchange="filterAndRender()" class="search-select"><option value="">اللون</option></select></div>
+            <div class="search-chip"><select id="f-size" onchange="filterAndRender()" class="search-select"><option id="size-label" value="">القياس</option></select></div>
+            <div class="search-chip"><select id="f-branch" onchange="filterAndRender()" class="search-select"><option value="">الفرع</option></select></div>
+        </div>
+    </div>
+
+    <div class="main-content" id="main-content">
+        <div id="products-grid" class="products-grid"></div>
+        <footer>
+            <div id="footer-loc" class="text-[11px] font-black mb-3 text-zinc-300"></div>
+            <div id="footer-socials" class="flex justify-center gap-4 mb-4"></div>
+            <div id="footer-rights" class="text-[9px] font-black text-zinc-500"></div>
+            <div class="text-[10px] font-black mt-2 text-zinc-600 uppercase tracking-widest">STYLE FAMILY GROUP</div>
+        </footer>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, doc, onSnapshot, collection, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = { apiKey: "AIzaSyCyEE_ZhEy3nHCnsTbc_NTomf4mynaCNhk", authDomain: "style-family-store.firebaseapp.com", projectId: "style-family-store", storageBucket: "style-family-store.firebasestorage.app", messagingSenderId: "762312513255", appId: "1:762312513255:web:1097f9c2446a7fd1bdb442" };
+        const app = initializeApp(firebaseConfig); const db = getFirestore(app);
+
+        let products = []; let allSubCats = []; let suppliersCache = {};
+        let multiCampaigns = {};
+        window.currentMainCat = 'recommended'; window.currentSubCat = 'all'; let currentMainCatName = "";
+
+        onSnapshot(doc(db, "settings", "multi_campaigns"), (snap) => {
+            if (snap.exists()) { multiCampaigns = snap.data().list || {}; filterAndRender(); }
+        });
+
+        onSnapshot(doc(db, "settings", "general"), (s) => { 
+            if(s.exists()){
+                const d = s.data(); document.getElementById('global-logo').src = d.logoUrl;
+                document.getElementById('footer-loc').innerText = `الموقع الرسمي: العراق / ${d.addr1_gov} / ${d.addr1_area || ''}`;
+                const soc = document.getElementById('footer-socials'); soc.innerHTML = '';
+                [{k:'facebook', i:'fa-facebook-f'}, {k:'instagram', i:'fa-instagram'}, {k:'tiktok', i:'fa-tiktok'}, {k:'phone', i:'fa-whatsapp'}].forEach(p => {
+                    const l = p.k === 'phone' ? `https://wa.me/${d.phone}` : d[p.k];
+                    if(l && l.length > 5) soc.innerHTML += `<a href="${l}" target="_blank" class="w-8 h-8 border border-zinc-700 flex items-center justify-center rotate-45 rounded bg-[#18181b] light-mode:bg-white light-mode:border-zinc-300"><i class="fab ${p.i} -rotate-45 text-[10px] text-zinc-300"></i></a>`;
+                });
+                document.getElementById('footer-rights').innerText = `جميع الحقوق محفوظة © ${new Date().getFullYear()} STYLE FAMILY`;
+            }
+        });
+
+        onSnapshot(collection(db, "suppliers"), (snap) => { snap.forEach(doc => suppliersCache[doc.id] = doc.data()); filterAndRender(); });
+        onSnapshot(collection(db, "categories"), (snap) => {
+            allSubCats = []; const nav = document.getElementById('main-cats-list'); nav.innerHTML = '';
+            let mainCats = []; snap.forEach(doc => { const data = {id: doc.id, ...doc.data()}; if(data.type === 'MAIN') mainCats.push(data); else allSubCats.push(data); });
+            mainCats.sort((a,b) => (a.order||0)-(b.order||0)).forEach(c => {
+                const i = document.createElement('div'); i.className = 'sidebar-item'; i.innerText = c.name;
+                i.onclick = () => { currentMainCatName = c.name; ui_switchMainCat(c.id, i); }; nav.appendChild(i);
+            });
+        });
+
+        onSnapshot(query(collection(db, "products"), orderBy("createdAt", "desc")), (snap) => { products = snap.docs.map(doc => ({ id: doc.id, ...doc.data() })); filterAndRender(); });
+
+        window.ui_switchMainCat = (id, el) => {
+            window.currentMainCat = id; window.currentSubCat = 'all';
+            document.querySelectorAll('.sidebar-item').forEach(x => x.classList.remove('active'));
+            el.classList.add('active'); ui_renderSubCats(); filterAndRender();
+        };
+
+        function ui_renderSubCats() {
+            const bar = document.getElementById('sub-cats-bar'); const content = document.getElementById('main-content');
+            bar.innerHTML = '';
+            if (window.currentMainCat === 'recommended' || window.currentMainCat === 'all') { bar.classList.add('hidden'); content.style.paddingTop = "130px"; } 
+            else { bar.classList.remove('hidden'); content.style.paddingTop = "220px"; bar.appendChild(createNode('all', 'الكل', document.getElementById('global-logo').src, true)); allSubCats.filter(s => s.parent_id === window.currentMainCat).forEach(s => bar.appendChild(createNode(s.id, s.name, s.image, false))); }
+        }
+
+        function createNode(id, name, img, isLogo) {
+            const d = document.createElement('div'); d.className = `sub-cat-node ${window.currentSubCat === id ? 'active' : ''}`;
+            d.onclick = () => { window.currentSubCat = id; document.querySelectorAll('.sub-cat-node').forEach(x => x.classList.remove('active')); d.classList.add('active'); filterAndRender(); };
+            d.innerHTML = `<div class="sub-cat-ring"><img src="${img}" class="sub-cat-img ${isLogo?'story-logo-fit':''}"></div><span class="sub-cat-text">${name}</span>`; return d;
+        }
+
+        window.filterAndRender = () => {
+            const isRec = window.currentMainCat === 'recommended';
+            const isAll = window.currentMainCat === 'all';
+            document.getElementById('disc-filter-box').classList.toggle('hidden', !isRec);
+            let res = products.filter(p => (isAll || isRec) ? true : p.main_cat_id === window.currentMainCat && (window.currentSubCat === 'all' || p.sub_cat_id === window.currentSubCat));
+            const t = document.getElementById('global-search').value.toLowerCase();
+            const min = (parseFloat(document.getElementById('min-th').value)||0)*1000 + parseFloat(document.getElementById('min-hun').value);
+            const maxVal = parseFloat(document.getElementById('max-th').value);
+            const max = isNaN(maxVal) ? Infinity : (maxVal*1000) + parseFloat(document.getElementById('max-hun').value);
+
+            const sets = { season: new Set(), color: new Set(), size: new Set(), branch: new Set() };
+            res.forEach(p => { if(p.season) sets.season.add(p.season); if(p.colors) p.colors.forEach(c => sets.color.add(c)); if(p.sizes) p.sizes.forEach(sz => sets.size.add(sz)); if(p.supplier_id && suppliersCache[p.supplier_id]) { const b = suppliersCache[p.supplier_id].address?.split(/[ \-]/)[0]; if(b) sets.branch.add(b); } });
+            const sizeLabel = (currentMainCatName.includes("أطفال") || currentMainCatName.includes("اطفال")) ? "العمر" : "القياس";
+            const f = (id, set, lbl) => { const el = document.getElementById(id); const cur = el.value; el.innerHTML = `<option value="">${lbl}</option>` + [...set].sort().map(v => `<option value="${v}" ${cur===v?'selected':''}>${v}</option>`).join(''); };
+            f('f-season', sets.season, 'الموسم'); f('f-color', sets.color, 'اللون'); f('f-size', sets.size, sizeLabel); f('f-branch', sets.branch, 'الفرع');
+
+            const s = document.getElementById('f-season').value; const c = document.getElementById('f-color').value; 
+            const sz = document.getElementById('f-size').value; const b = document.getElementById('f-branch').value;
+
+            res = res.filter(p => {
+                let finalPrice = parseFloat(p.price_new);
+                const camp = multiCampaigns[p.main_cat_id] || multiCampaigns['all'];
+                if (camp && camp.active) { finalPrice = finalPrice * (1 - camp.percent / 100); }
+                return (!t || p.name?.toLowerCase().includes(t) || p.code?.toLowerCase().includes(t)) && finalPrice >= min && finalPrice <= max && (!s || p.season===s) && (!c || p.colors?.includes(c)) && (!sz || p.sizes?.includes(sz)) && (!b || suppliersCache[p.supplier_id]?.address?.includes(b));
+            });
+
+            document.getElementById('products-grid').innerHTML = res.map(p => {
+                let currentPrice = parseFloat(p.price_new);
+                let oldPrice = parseFloat(p.price_sell) || 0;
+                let displayPercent = 0;
+                let isOnSale = false;
+
+                const camp = multiCampaigns[p.main_cat_id] || multiCampaigns['all'];
+                if (camp && camp.active) {
+                    oldPrice = currentPrice;
+                    displayPercent = camp.percent;
+                    currentPrice = currentPrice * (1 - camp.percent / 100);
+                    isOnSale = true;
+                } else if (oldPrice > currentPrice) {
+                    displayPercent = Math.round(((oldPrice - currentPrice) / oldPrice) * 100);
+                    isOnSale = true;
+                }
+
+                return `
+                <div class="p-card" onclick="location.href='product.html?id=${p.id}'">
+                    ${isOnSale ? `<div class="sale-tag"><span>SALE</span><span class="text-[7px]">${displayPercent}%</span></div>` : ''}
+                    <img src="${p.images?.[0] || ''}" class="w-full aspect-[3/4] object-cover bg-gray-200">
+                    <div class="p-code-bar">كود: ${p.code || ''}</div>
+                    <div class="p-details">
+                        <div class="p-name-side"><div class="text-[10px] font-bold text-white line-clamp-2">${p.name}</div></div>
+                        <div class="p-price-side">
+                            ${isOnSale ? `<div class="text-[8px] text-zinc-500 line-through">${Number(oldPrice).toLocaleString()}</div>` : ''}
+                            <div class="text-[11px] font-black text-[#c25d33] whitespace-nowrap">${Number(currentPrice).toLocaleString()} د.ع</div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+            document.getElementById('cart-counter').innerText = JSON.parse(localStorage.getItem('style_family_cart') || '[]').length;
+        };
+    </script>
+</body>
+</html>

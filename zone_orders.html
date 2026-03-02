@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الطلبات | Style Family</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Tajawal', sans-serif; background-color: #09090b; color: #f4f4f5; padding-bottom: 300px; }
+        :root { --rust: #c25d33; }
+        
+        /* تصميم التبويبات */
+        .nav-tab { flex: 1; padding: 15px 5px; text-align: center; font-size: 11px; font-weight: 900; color: #71717a; cursor: pointer; border-bottom: 2px solid transparent; transition: 0.3s; min-width: 85px; position: relative; white-space: nowrap; }
+        .nav-tab.active { color: var(--rust); border-bottom-color: var(--rust); background: linear-gradient(to top, #c25d3310, transparent); }
+        .badge-count { position: absolute; top: 5px; left: 50%; transform: translateX(-150%); background: #ef4444; color: white; border-radius: 50%; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-size: 9px; border: 2px solid #09090b; opacity: 0; transition: 0.3s; }
+        .badge-count.show { opacity: 1; transform: translateX(-150%) scale(1); }
+        
+        /* الجدول */
+        .orders-table { width: 100%; border-collapse: separate; border-spacing: 0; background: #18181b; border-radius: 16px; overflow: hidden; border: 1px solid #27272a; margin-top: 10px; }
+        .orders-table th { background: #121214; color: #a1a1aa; font-size: 10px; font-weight: 900; padding: 15px; text-align: right; border-bottom: 1px solid #27272a; }
+        .orders-table td { padding: 12px; border-bottom: 1px solid #27272a; font-size: 11px; color: #e4e4e7; }
+        
+        /* الأزرار */
+        .btn-mini { padding: 6px 12px; border-radius: 8px; font-size: 10px; font-weight: 900; color: white; transition: 0.2s; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+        .btn-confirm { background: #10b981; } .btn-process { background: #8b5cf6; } .btn-ship { background: #f97316; } .btn-cancel { background: #ef4444; } .btn-edit { background: #3b82f6; }
+        .btn-print { background: #52525b; color: #e4e4e7; border: 1px solid #3f3f46; }
+        .btn-print:hover { background: #ffffff; color: black; }
+
+        .glass-input { background: #0c0c0e; border: 1px solid #27272a; color: white; padding: 10px; border-radius: 10px; width: 100%; outline: none; margin-bottom: 10px; font-size: 12px; }
+        
+        /* المودال */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(5px); }
+        .modal-overlay.active { display: flex; }
+        .modal-content { background: #18181b; border: 1px solid #27272a; width: 100%; max-width: 480px; border-radius: 30px; padding: 25px; max-height: 90vh; overflow-y: auto; }
+        .hidden { display: none !important; }
+
+        .driver-header { display: none; background: #18181b; padding: 20px; border-bottom: 1px solid #27272a; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 60; }
+        .driver-only .orders-nav { display: none !important; }
+        .driver-only .driver-header { display: flex; }
+
+        /* ================================================= */
+        /* 🖨️ ستايل الطباعة الحرارية (Thermal Printer CSS) */
+        /* ================================================= */
+        @media print {
+            body * { visibility: hidden; }
+            #printable-area, #printable-area * { visibility: visible; }
+            #printable-area {
+                display: block !important;
+                position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 0;
+                background: white; color: black; font-family: 'Tajawal', sans-serif;
+            }
+            @page { size: 80mm auto; margin: 0; }
+            
+            .invoice-container { width: 78mm; margin: 0 auto; padding: 5px; text-align: center; direction: rtl; }
+            .inv-header { border-bottom: 2px dashed #000; padding-bottom: 10px; margin-bottom: 10px; }
+            .inv-title { font-size: 16px; font-weight: 900; margin-bottom: 5px; }
+            .inv-meta { font-size: 10px; font-weight: bold; }
+            
+            .inv-customer { text-align: right; border-bottom: 2px dashed #000; padding-bottom: 10px; margin-bottom: 10px; }
+            .cust-label { font-size: 10px; font-weight: bold; }
+            .cust-val { font-size: 14px; font-weight: 900; display: block; margin-bottom: 5px; }
+            .cust-addr { font-size: 16px; font-weight: 900; background: #000; color: #fff; padding: 2px 5px; display: inline-block; border-radius: 4px; }
+
+            .inv-table { width: 100%; font-size: 10px; border-collapse: collapse; margin-bottom: 10px; }
+            .inv-table th { text-align: right; border-bottom: 1px solid #000; padding: 2px; }
+            .inv-table td { text-align: right; border-bottom: 1px dotted #ccc; padding: 4px 2px; font-weight: bold; }
+            
+            .inv-total { border-top: 2px dashed #000; padding-top: 10px; margin-top: 5px; }
+            .total-box { font-size: 24px; font-weight: 900; border: 2px solid #000; padding: 5px; border-radius: 8px; margin: 5px 0; }
+            
+            /* تنسيق معلومات الاتصال الجديدة */
+            .inv-contact-box { margin-top: 15px; border-top: 1px solid #000; padding-top: 8px; font-size: 9px; font-weight: bold; line-height: 1.4; }
+            .inv-contact-row { display: flex; align-items: center; justify-content: center; gap: 4px; margin-bottom: 2px; }
+            .inv-footer { font-size: 10px; margin-top: 10px; font-weight: bold; }
+        }
+        
+        #printable-area { display: none; }
+    </style>
+</head>
+<body id="page-body">
+
+    <div class="driver-header">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-[#c25d33]/20 text-[#c25d33] flex items-center justify-center text-xl">
+                <i class="fas fa-truck"></i>
+            </div>
+            <div>
+                <h2 class="text-white font-black text-sm">شحنات قيد التوصيل</h2>
+                <p class="text-[10px] text-zinc-500">قائمتك الحالية</p>
+            </div>
+        </div>
+        <button onclick="location.reload()" class="bg-zinc-800 w-8 h-8 rounded-full flex items-center justify-center text-zinc-400"><i class="fas fa-sync-alt"></i></button>
+    </div>
+
+    <nav class="orders-nav flex border-b border-zinc-800 sticky top-0 bg-[#09090b] z-50 overflow-x-auto scrollbar-hide">
+        <div class="nav-tab active" onclick="switchTab('new')">الجديدة <span class="badge-count" id="badge-new">0</span></div>
+        <div class="nav-tab" onclick="switchTab('processing')">قيد التجهيز <span class="badge-count" id="badge-processing">0</span></div>
+        <div class="nav-tab" onclick="switchTab('shipping')">قيد التوصيل <span class="badge-count" id="badge-shipping">0</span></div>
+        <div class="nav-tab text-emerald-500 font-black" onclick="switchTab('completed')">المكتملة <span class="badge-count" id="badge-completed">0</span></div>
+        <div class="nav-tab text-red-500" onclick="switchTab('returned')">المسترجعة <span class="badge-count" id="badge-returned">0</span></div>
+        <div class="nav-tab text-yellow-500 font-black" onclick="switchTab('incomplete')">السلال المتروكة <span class="badge-count" id="badge-incomplete">0</span></div>
+    </nav>
+
+    <main class="p-4">
+        <section id="section-new" class="tab-content"><div id="new-orders-container"></div></section>
+        <section id="section-processing" class="tab-content hidden"><div id="processing-orders-container"></div></section>
+        <section id="section-shipping" class="tab-content hidden"><div id="shipping-orders-container"></div></section>
+        <section id="section-completed" class="tab-content hidden"><div id="completed-orders-container"></div></section>
+        <section id="section-returned" class="tab-content hidden"><div id="returned-orders-container"></div></section>
+        <section id="section-incomplete" class="tab-content hidden"><div id="incomplete-orders-container"></div></section>
+    </main>
+
+    <div id="printable-area"></div>
+
+    <div id="modal-edit" class="modal-overlay">
+        <div class="modal-content">
+            <h3 class="font-black text-white text-lg mb-4 italic text-center">تعديل بيانات الطلب</h3>
+            <div class="space-y-2">
+                <input type="text" id="edit-name" class="glass-input" placeholder="الاسم">
+                <input type="tel" id="edit-phone" class="glass-input" placeholder="رقم الهاتف">
+                <input type="text" id="edit-address" class="glass-input" placeholder="العنوان">
+                <div class="border-t border-zinc-800 pt-3">
+                    <p class="text-[10px] text-zinc-500 mb-2 font-bold uppercase">المنتجات والكميات:</p>
+                    <div id="edit-items-list" class="space-y-2 mb-3"></div>
+                    <button onclick="addEditRow()" class="w-full bg-zinc-900 text-zinc-500 py-2 rounded-xl text-[10px] border border-dashed border-zinc-700">+ إضافة منتج للطلب</button>
+                </div>
+                <div class="bg-black/40 p-3 rounded-2xl border border-zinc-800 space-y-2 mt-4 text-xs">
+                    <div class="flex justify-between"><span>سعر المواد:</span><span id="edit-items-total">0</span></div>
+                    <div class="flex justify-between items-center"><span>سعر التوصيل:</span><input type="number" id="edit-delivery" class="glass-input w-20 m-0 text-center py-1" oninput="calcFinalEditTotal()" value="0"></div>
+                    <div class="flex justify-between font-black text-emerald-500 pt-2 border-t border-zinc-800 text-sm"><span>المجموع:</span><span id="edit-grand-total">0 د.ع</span></div>
+                </div>
+                <button onclick="saveEdits()" class="w-full bg-rust text-white py-4 rounded-xl font-black mt-4">حفظ التغييرات</button>
+                <button onclick="closeModal('modal-edit')" class="w-full text-zinc-600 text-[10px] font-bold mt-2">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-action" class="modal-overlay">
+        <div class="modal-content text-center">
+            <div id="action-icon" class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl"></div>
+            <h3 id="action-title" class="font-black text-white text-xl mb-2"></h3>
+            <div class="space-y-3">
+                <button id="btn-wa-1" class="w-full py-4 rounded-2xl font-black flex items-center justify-center gap-2"></button>
+                <button id="btn-wa-2" class="w-full bg-[#25D366] text-white py-4 rounded-2xl font-black flex items-center justify-center gap-2 hidden"></button>
+                <div class="pt-4 border-t border-zinc-800 mt-4">
+                    <button id="btn-confirm-action" class="w-full bg-zinc-100 text-black py-4 rounded-2xl font-black"></button>
+                </div>
+            </div>
+            <button onclick="closeModal('modal-action')" class="mt-4 text-zinc-600 text-[10px] font-bold">إلغاء</button>
+        </div>
+    </div>
+
+    <div id="modal-return-reason" class="modal-overlay">
+        <div class="modal-content text-center">
+            <div class="w-16 h-16 bg-red-500/10 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                <i class="fas fa-undo"></i>
+            </div>
+            <h3 class="font-black text-white text-xl mb-2">سبب إرجاع الطلب</h3>
+            <p class="text-zinc-500 text-[10px] mb-6">يرجى اختيار السبب المناسب للتوثيق</p>
+            <div class="grid grid-cols-1 gap-2">
+                <button onclick="submitReturnWithReason('الجهاز مغلق')" class="bg-zinc-900 p-3 rounded-xl text-xs text-zinc-300 border border-zinc-800 hover:border-red-500 transition">الجهاز مغلق / لا يرد</button>
+                <button onclick="submitReturnWithReason('البضاعة غير مواصفات')" class="bg-zinc-900 p-3 rounded-xl text-xs text-zinc-300 border border-zinc-800 hover:border-red-500 transition">البضاعة غير مواصفات</button>
+                <button onclick="submitReturnWithReason('ليس نفس الطلب')" class="bg-zinc-900 p-3 rounded-xl text-xs text-zinc-300 border border-zinc-800 hover:border-red-500 transition">ليس نفس الطلب</button>
+                <button onclick="submitReturnWithReason('العنوان خطأ')" class="bg-zinc-900 p-3 rounded-xl text-xs text-zinc-300 border border-zinc-800 hover:border-red-500 transition">العنوان خطأ</button>
+                <button onclick="submitReturnWithReason('الرفض بدون سبب')" class="bg-zinc-900 p-3 rounded-xl text-xs text-zinc-300 border border-zinc-800 hover:border-red-500 transition">الرفض بدون سبب</button>
+            </div>
+            <button onclick="closeModal('modal-return-reason')" class="mt-6 text-zinc-600 text-[10px] font-bold">إلغاء</button>
+        </div>
+    </div>
+
+    <script type="module">
+        // 1. إضافة getDoc في الـ Import (كانت ناقصة)
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, query, onSnapshot, doc, updateDoc, deleteDoc, orderBy, getDocs, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = { apiKey: "AIzaSyCyEE_ZhEy3nHCnsTbc_NTomf4mynaCNhk", authDomain: "style-family-store.firebaseapp.com", projectId: "style-family-store", storageBucket: "style-family-store.firebasestorage.app", messagingSenderId: "762312513255", appId: "1:762312513255:web:1097f9c2446a7fd1bdb442" };
+        const app = initializeApp(firebaseConfig); const db = getFirestore(app);
+
+        let orders = [], products = [], curId = null;
+        let storeInfo = { address: '', whatsapp: '', email: '' }; // مخزن معلومات المتجر
+
+        const userRole = localStorage.getItem('sf_emp_role');
+        const isDriver = (userRole === 'driver');
+
+        if(isDriver) document.getElementById('page-body').classList.add('driver-only');
+
+        // جلب الطلبات
+        onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), snap => {
+            orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            renderTabs();
+        });
+
+        // جلب معلومات المتجر (الإضافة الجديدة)
+        async function loadStoreInfo() {
+            try {
+                const s = await getDoc(doc(db, "settings", "general"));
+                if (s.exists()) storeInfo = s.data();
+            } catch(e) { console.log(e); }
+        }
+        loadStoreInfo();
+
+        async function loadProducts() { 
+            const s = await getDocs(collection(db, "products")); 
+            products = s.docs.map(d => ({ id: d.id, ...d.data(), price: d.data().price_new })); 
+        }
+        loadProducts();
+
+        function renderTabs() {
+            if(isDriver) {
+                document.querySelectorAll('.tab-content').forEach(s => s.classList.add('hidden'));
+                document.getElementById('section-shipping').classList.remove('hidden');
+                const shippingOrders = orders.filter(o => ['خرج للتوصيل', 'قيد التوصيل'].includes(o.status));
+                const container = document.getElementById('shipping-orders-container');
+                container.innerHTML = shippingOrders.length ? createTable(shippingOrders, 'shipping') : '<div class="text-center py-20"><i class="fas fa-check-circle text-6xl text-zinc-800 mb-4 block"></i><p class="text-zinc-500 font-bold">لا توجد شحنات قيد التوصيل</p></div>';
+                return;
+            }
+
+            const statusMap = {
+                new: ['الجديدة', 'قيد المراجعة'],
+                processing: ['قيد التجهيز'],
+                shipping: ['خرج للتوصيل', 'قيد التوصيل'],
+                completed: ['تم التوصيل', 'المكتملة', 'واصل'],
+                returned: ['المسترجعة', 'ملغى', 'مرفوض', 'ملغى من قبل الزبون']
+            };
+
+            for(const [key, statuses] of Object.entries(statusMap)) {
+                const filtered = orders.filter(o => statuses.includes(o.status));
+                const badge = document.getElementById(`badge-${key}`);
+                if(badge) { badge.innerText = filtered.length; badge.classList.toggle('show', filtered.length > 0); }
+                
+                const container = document.getElementById(`${key}-orders-container`);
+                if(!container.classList.contains('hidden') || container.innerHTML === "") {
+                     container.innerHTML = filtered.length ? createTable(filtered, key) : '<p class="text-center py-10 opacity-20 text-xs">لا توجد طلبات</p>';
+                }
+            }
+        }
+
+        function createTable(list, type) {
+            return `<table class="orders-table"><thead><tr><th>الزبون</th><th>الصافي</th><th>إجراء</th></tr></thead><tbody>${list.map(o => `
+            <tr>
+                <td>
+                    <div class="font-bold text-white">${o.customerName}</div>
+                    <div class="text-[9px] opacity-50 font-mono tracking-wider">${o.phone}</div>
+                    <div class="text-[8px] text-rust mt-1"><i class="fas fa-map-marker-alt"></i> ${o.province || ''} - ${o.address || ''}</div>
+                </td>
+                <td class="font-black text-emerald-500 text-sm">${(o.totalAmount || 0).toLocaleString()}</td>
+                <td>
+                    <div class="flex gap-1 justify-end">
+                        <button onclick="printOrder('${o.id}')" class="btn-mini btn-print" title="طباعة وصل"><i class="fas fa-print"></i></button>
+                        ${renderActionBtn(o, type)}
+                        ${!isDriver ? `<button onclick='openEdit(${JSON.stringify(o)})' class="btn-mini btn-edit"><i class="fas fa-edit"></i></button>` : ''}
+                        ${!isDriver ? `<button onclick="deleteOrder('${o.id}')" class="btn-mini btn-cancel"><i class="fas fa-trash"></i></button>` : ''}
+                        ${isDriver ? `<a href="tel:${o.phone}" class="btn-mini bg-blue-600"><i class="fas fa-phone"></i></a>` : ''}
+                    </div>
+                </td>
+            </tr>`).join('')}</tbody></table>`;
+        }
+
+        // 🖨️ دالة الطباعة (مع إضافة معلومات الاتصال الديناميكية)
+        window.printOrder = (id) => {
+            const o = orders.find(x => x.id === id);
+            if(!o) return Swal.fire({title: 'خطأ', text: 'بيانات الطلب غير مكتملة', icon: 'error', background: '#18181b', color: '#fff'});
+
+            const date = o.createdAt ? new Date(o.createdAt.seconds * 1000).toLocaleDateString('en-GB') : new Date().toLocaleDateString('en-GB');
+            
+            const printable = document.getElementById('printable-area');
+            printable.innerHTML = `
+                <div class="invoice-container">
+                    <div class="inv-header">
+                        <div class="inv-title">Style Family Store</div>
+                        <div class="inv-meta">رقم الطلب: #${o.id.slice(0,6)}</div>
+                        <div class="inv-meta">التاريخ: ${date}</div>
+                    </div>
+                    
+                    <div class="inv-customer">
+                        <span class="cust-label">المستلم:</span>
+                        <span class="cust-val">${o.customerName || 'ضيف'}</span>
+                        <span class="cust-val" style="font-family: monospace; font-size: 14px;">${o.phone}</span>
+                        <div class="cust-addr">${o.province} - ${o.address}</div>
+                    </div>
+
+                    <table class="inv-table">
+                        <thead><tr><th>المادة</th><th>العدد</th><th>السعر</th></tr></thead>
+                        <tbody>
+                            ${(o.items || []).map(i => {
+                                let displayPrice = i.price_at_addition;
+                                if(!displayPrice || displayPrice == 0) {
+                                    const prod = products.find(p => p.name === i.name);
+                                    if(prod) displayPrice = prod.price;
+                                }
+                                return `
+                                <tr>
+                                    <td>${i.name} <br> <span style="font-weight:normal; font-size:9px">(${i.size || '-'} | ${i.color || '-'})</span></td>
+                                    <td>${i.qty}</td>
+                                    <td>${Number(displayPrice || 0).toLocaleString()}</td>
+                                </tr>`;
+                            }).join('')}
+                        </tbody>
+                    </table>
+
+                    <div class="inv-total">
+                        <div style="display:flex; justify-content:space-between; font-weight:bold;">
+                            <span>التوصيل:</span>
+                            <span>${Number(o.shippingCost || 0).toLocaleString()}</span>
+                        </div>
+                        <div class="total-box">
+                            ${Number(o.totalAmount || 0).toLocaleString()} د.ع
+                        </div>
+                    </div>
+                    
+                    <div class="inv-contact-box">
+                        <div class="inv-contact-row">${storeInfo.address || ''}</div>
+                        <div class="inv-contact-row">
+                            <span>📞 ${storeInfo.whatsapp || ''}</span>
+                            ${storeInfo.email ? `<span> | ✉️ ${storeInfo.email}</span>` : ''}
+                        </div>
+                    </div>
+
+                    <div class="inv-footer">
+                        شكراً لتسوقكم معنا ❤️
+                    </div>
+                </div>
+            `;
+            
+            printable.style.display = 'block';
+            setTimeout(() => {
+                window.print();
+                printable.style.display = 'none';
+            }, 100);
+        };
+
+        function renderActionBtn(o, type) {
+            if(type === 'shipping') return `<button onclick="updateStatus('${o.id}', 'تم التوصيل')" class="btn-mini btn-confirm">تم ✅</button><button onclick="openReturnReasonModal('${o.id}')" class="btn-mini btn-cancel">راجع ↩️</button>`;
+            if(type === 'new') return `<button onclick='openAction("process", ${JSON.stringify(o)})' class="btn-mini btn-process">تجهيز</button>`;
+            if(type === 'processing') return `<button onclick='openAction("ship", ${JSON.stringify(o)})' class="btn-mini btn-ship">شحن</button>`;
+            if(type === 'returned') return `<button onclick="updateStatus('${o.id}', 'الجديدة')" class="btn-mini btn-confirm">إعادة</button>`;
+            return ''; 
+        }
+
+        window.openReturnReasonModal = (id) => { curId = id; document.getElementById('modal-return-reason').classList.add('active'); };
+
+        window.submitReturnWithReason = async (reason) => {
+            await updateDoc(doc(db, "orders", curId), { status: 'المسترجعة', returnReason: reason });
+            closeModal('modal-return-reason');
+        };
+
+        window.openAction = (type, order) => {
+            curId = order.id;
+            const icon = document.getElementById('action-icon');
+            const title = document.getElementById('action-title');
+            const btn1 = document.getElementById('btn-wa-1');
+            const btn2 = document.getElementById('btn-wa-2');
+            const btnConfirm = document.getElementById('btn-confirm-action');
+
+            if(type === 'process') {
+                title.innerText = "تجهيز الطلب"; icon.innerHTML = '<i class="fas fa-box"></i>';
+                btn1.innerText = "إرسال للممول"; btn1.className = "w-full bg-blue-600 text-white py-4 rounded-2xl font-black";
+                btn1.onclick = () => window.open(`https://wa.me/9647800000000?text=${encodeURIComponent('طلب: ' + order.customerName + '\nالمواد: ' + order.items.map(i=>i.name).join(','))}`);
+                btn2.classList.remove('hidden'); btn2.onclick = () => window.open(`https://wa.me/${order.phone}?text=${encodeURIComponent('أهلاً ' + order.customerName + '، جاري تجهيز طلبك!')}`);
+                btnConfirm.innerText = "نقل لـ قيد التجهيز"; btnConfirm.onclick = () => { updateStatus(order.id, 'قيد التجهيز'); closeModal('modal-action'); };
+            } else {
+                title.innerText = "شحن الطلب"; icon.innerHTML = '<i class="fas fa-truck"></i>';
+                btn1.innerText = "رسالة الشحن للزبون"; btn1.className = "w-full bg-[#25D366] text-white py-4 rounded-2xl font-black";
+                btn1.onclick = () => window.open(`https://wa.me/${order.phone}?text=${encodeURIComponent('طلبك خرج للتوصيل. المبلغ: ' + order.totalAmount)}`);
+                btn2.classList.add('hidden');
+                btnConfirm.innerText = "نقل لـ قيد التوصيل"; btnConfirm.onclick = () => { updateStatus(order.id, 'خرج للتوصيل'); closeModal('modal-action'); };
+            }
+            document.getElementById('modal-action').classList.add('active');
+        };
+
+        window.openEdit = (o) => {
+            curId = o.id;
+            document.getElementById('edit-name').value = o.customerName;
+            document.getElementById('edit-phone').value = o.phone;
+            document.getElementById('edit-address').value = o.address;
+            document.getElementById('edit-delivery').value = o.shippingCost || 0;
+            const list = document.getElementById('edit-items-list'); list.innerHTML = '';
+            (o.items||[]).forEach(i => addEditRow(i.name, i.qty));
+            calcFinalEditTotal();
+            document.getElementById('modal-edit').classList.add('active');
+        };
+
+        window.addEditRow = (name='', qty=1) => {
+            const div = document.createElement('div'); div.className = "flex gap-2 e-row items-center mb-1";
+            div.innerHTML = `<select class="glass-input m-0 flex-1 e-sel" onchange="calcFinalEditTotal()">${products.map(p=>`<option value="${p.price}" ${p.name===name?'selected':''}>${p.name}</option>`).join('')}</select><input type="number" class="glass-input m-0 w-12 text-center e-qty" value="${qty}" oninput="calcFinalEditTotal()"><button onclick="this.parentElement.remove();calcFinalEditTotal()" class="text-red-500 px-1">X</button>`;
+            document.getElementById('edit-items-list').appendChild(div);
+            calcFinalEditTotal();
+        };
+
+        window.calcFinalEditTotal = () => {
+            let itemsTotal = 0;
+            document.querySelectorAll('.e-row').forEach(r => {
+                const price = Number(r.querySelector('.e-sel').value);
+                const qty = Number(r.querySelector('.e-qty').value);
+                itemsTotal += (price * qty);
+            });
+            const delivery = Number(document.getElementById('edit-delivery').value);
+            document.getElementById('edit-items-total').innerText = itemsTotal.toLocaleString() + ' د.ع';
+            document.getElementById('edit-grand-total').innerText = (itemsTotal + delivery).toLocaleString() + ' د.ع';
+        };
+
+        window.saveEdits = async () => {
+            const items = Array.from(document.querySelectorAll('.e-row')).map(r => ({
+                name: r.querySelector('.e-sel').options[r.querySelector('.e-sel').selectedIndex].text,
+                qty: Number(r.querySelector('.e-qty').value),
+                price_at_addition: Number(r.querySelector('.e-sel').value)
+            }));
+            const delivery = Number(document.getElementById('edit-delivery').value);
+            const itemsTotal = items.reduce((acc, i, idx) => {
+                const price = Number(document.querySelectorAll('.e-sel')[idx].value);
+                return acc + (price * i.qty);
+            }, 0);
+            await updateDoc(doc(db, "orders", curId), {
+                customerName: document.getElementById('edit-name').value, phone: document.getElementById('edit-phone').value,
+                address: document.getElementById('edit-address').value, items: items,
+                itemsTotal: itemsTotal, shippingCost: delivery, totalAmount: itemsTotal + delivery
+            });
+            closeModal('modal-edit');
+        };
+
+        window.switchTab = (tab) => {
+            if(isDriver) return;
+            document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(s=>s.classList.add('hidden'));
+            document.querySelector(`[onclick="switchTab('${tab}')"]`).classList.add('active');
+            document.getElementById(`section-${tab}`).classList.remove('hidden');
+        };
+        window.deleteOrder = async (id) => { if(confirm('حذف الطلب نهائياً؟')) await deleteDoc(doc(db, "orders", id)); };
+        window.closeModal = (id) => document.getElementById(id).classList.remove('active');
+        window.updateStatus = async (id, s) => { await updateDoc(doc(db, "orders", id), { status: s }); };
+
+        if(!isDriver) {
+            onSnapshot(collection(db, "incomplete_orders"), snap => {
+                const data = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                const badge = document.getElementById('badge-incomplete');
+                if(badge) { badge.innerText = data.length; badge.classList.toggle('show', data.length > 0); }
+                const container = document.getElementById('incomplete-orders-container');
+                if(container && data.length === 0) { container.innerHTML = '<p class="text-center py-10 opacity-20">لا يوجد</p>'; return; }
+                if(container) container.innerHTML = `<table class="orders-table"><thead><tr><th>الجهاز</th><th>المواد</th><th>حذف</th></tr></thead><tbody>${data.map(o => `<tr><td>${o.deviceID}</td><td>${(o.items||[]).map(i=>i.name).join(', ')}</td><td><button onclick="deleteDoc(doc(db,'incomplete_orders','${o.id}'))" class="text-red-500">X</button></td></tr>`).join('')}</tbody></table>`;
+            });
+        }
+    </script>
+</body>
+</html>

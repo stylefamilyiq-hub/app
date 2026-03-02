@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>إدارة الإعدادات | Style Family Config</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Tajawal', sans-serif; background-color: #09090b; color: #f4f4f5; padding-bottom: 50px; }
+        .glass-card { background: #18181b; border: 1px solid #27272a; border-radius: 20px; padding: 25px; margin-bottom: 20px; }
+        .shipping-table { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
+        .shipping-table th { font-size: 9px; color: #71717a; text-transform: uppercase; padding: 10px; text-align: center; font-weight: 900; }
+        .shipping-table td { background: #121214; padding: 12px; text-align: center; border-top: 1px solid #27272a; border-bottom: 1px solid #27272a; }
+        .shipping-table td:first-child { border-right: 1px solid #27272a; border-radius: 0 12px 12px 0; }
+        .shipping-table td:last-child { border-left: 1px solid #27272a; border-radius: 12px 0 0 12px; }
+        .nav-tab { flex: 1; padding: 15px; text-align: center; font-size: 10px; font-weight: 900; color: #71717a; cursor: pointer; border-bottom: 2px solid transparent; transition: 0.3s; }
+        .nav-tab.active { color: #f4f4f5; border-bottom-color: #c25d33; background: linear-gradient(to top, #c25d3310, transparent); }
+        .btn-save { width: 100%; padding: 15px; border-radius: 12px; font-weight: 900; font-size: 12px; transition: 0.3s; margin-top: 10px; cursor: pointer; }
+        .hidden { display: none; }
+        .supplier-item { background: #121214; border: 1px solid #27272a; padding: 15px; border-radius: 15px; cursor: pointer; transition: 0.3s; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .supplier-item:hover { border-color: #c25d33; background: #1c1c1f; }
+        .campaign-item { background: #121214; border: 1px solid #27272a; padding: 15px; border-radius: 15px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        input[type="checkbox"] { width: 18px; height: 18px; accent-color: #c25d33; cursor: pointer; }
+        select, input[type="number"] { outline: none; background: #0c0c0e !important; border: 1px solid #27272a !important; color: white !important; padding: 10px; border-radius: 10px; }
+        .price-text { font-size: 8px; color: #c25d33; font-weight: bold; display: block; margin-top: 4px; min-height: 12px; }
+    </style>
+</head>
+<body>
+
+    <nav class="flex border-b border-zinc-800 sticky top-0 bg-[#09090b] z-50">
+        <div class="nav-tab active" onclick="switchTab('branch')">توصيل الفرع الرئيسي</div>
+        <div class="nav-tab" onclick="switchTab('supplier')">توصيل الموردين</div>
+        <div class="nav-tab" onclick="switchTab('sale')">العروض (SALE)</div>
+    </nav>
+
+    <main class="p-4 max-w-xl mx-auto">
+        
+        <section id="section-branch">
+            <div class="glass-card">
+                <h3 class="text-xs font-black text-white mb-6 uppercase border-b border-zinc-800 pb-3 italic text-orange-500">أجور شحن الفرع الرئيسي</h3>
+                <div class="overflow-x-auto">
+                    <table class="shipping-table">
+                        <thead><tr><th>المحافظة</th><th>الأجرة</th><th>مجاني فوق</th><th>تفعيل</th></tr></thead>
+                        <tbody id="branch-shipping-body"></tbody>
+                    </table>
+                </div>
+                <button onclick="saveBranchShipping()" class="btn-save bg-zinc-100 text-zinc-900 hover:bg-white">حفظ إعدادات الرئيسي</button>
+            </div>
+        </section>
+
+        <section id="section-supplier" class="hidden">
+            <div class="glass-card">
+                <h3 class="text-xs font-black text-white mb-6 uppercase border-b border-zinc-800 pb-3 italic text-orange-500">إدارة شحن الموردين</h3>
+                <div id="suppliers-list" class="space-y-3 mb-6">
+                    <p class="text-[10px] text-zinc-600 text-center">جاري تحميل قائمة الموردين...</p>
+                </div>
+
+                <div id="supplier-editor" class="hidden border-t border-zinc-800 pt-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <span id="selected-sup-name" class="text-sm font-black text-orange-500 uppercase"></span>
+                        <button onclick="closeSupEditor()" class="text-zinc-500 text-xs">إغلاق <i class="fas fa-times"></i></button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="shipping-table">
+                            <thead><tr><th>المحافظة</th><th>الأجرة</th><th>مجاني فوق</th><th>تفعيل</th></tr></thead>
+                            <tbody id="sup-shipping-body"></tbody>
+                        </table>
+                    </div>
+                    <button onclick="saveSupplierShipping()" class="btn-save bg-orange-600 text-white">تحديث شحن المورد</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="section-sale" class="hidden">
+            <div class="glass-card">
+                <h3 class="text-xs font-black text-white mb-8 uppercase border-b border-zinc-800 pb-3 italic text-orange-500">إدارة حملات الـ SALE</h3>
+                <div class="space-y-6">
+                    <div class="flex flex-col gap-2">
+                        <label class="text-[10px] text-zinc-500 font-black uppercase">القسم المستهدف</label>
+                        <select id="sale-target" class="w-full text-sm font-bold"></select>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <label class="text-[10px] text-zinc-500 font-black uppercase">نسبة الخصم</label>
+                        <select id="sale-percent" class="w-full text-xl font-black text-orange-500">
+                            <option value="5">5%</option><option value="10">10%</option><option value="15">15%</option>
+                            <option value="20">20%</option><option value="25">25%</option><option value="30">30%</option>
+                            <option value="50">50%</option>
+                        </select>
+                    </div>
+                    <button onclick="addNewCampaign()" class="btn-save bg-orange-600 text-white">إضافة الخصم للقائمة</button>
+                </div>
+                <div class="mt-10 border-t border-zinc-800 pt-6">
+                    <h4 class="text-[10px] font-black text-zinc-500 mb-4 uppercase">الخصومات الفعالة حالياً:</h4>
+                    <div id="active-campaigns-list" class="space-y-3"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, doc, getDoc, setDoc, collection, getDocs, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = { 
+            apiKey: "AIzaSyCyEE_ZhEy3nHCnsTbc_NTomf4mynaCNhk", 
+            authDomain: "style-family-store.firebaseapp.com", 
+            projectId: "style-family-store", 
+            storageBucket: "style-family-store.firebasestorage.app", 
+            messagingSenderId: "762312513255", 
+            appId: "1:762312513255:web:1097f9c2446a7fd1bdb442" 
+        };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const provinces = ["بغداد", "بابل", "النجف", "كربلاء", "البصرة", "أربيل", "الأنبار", "المثنى", "القادسية", "ميسان", "ذي قار", "السليمانية", "دهوك", "صلاح الدين", "كركوك", "ديالى", "واسط", "نينوى"];
+        let currentSupId = null;
+
+        // دالة تحويل الأرقام إلى نصوص
+        function numberToArabicWords(num) {
+            if (!num || num === 0) return "";
+            const mapping = {
+                1000: "ألف", 2000: "ألفين", 3000: "ثلاثة آلاف", 4000: "أربعة آلاف",
+                5000: "خمسة آلاف", 6000: "ستة آلاف", 7000: "سبعة آلاف", 8000: "ثمانية آلاف",
+                9000: "تسعة آلاف", 10000: "عشرة آلاف", 15000: "خمسة عشر ألف", 25000: "خمسة وعشرون ألف",
+                30000: "ثلاثون ألف", 40000: "أربعون ألف", 50000: "خمسون ألف"
+            };
+            return (mapping[num] || num.toLocaleString()) + " دينار";
+        }
+
+        window.updatePriceWords = (inputId, textId) => {
+            const val = document.getElementById(inputId).value;
+            document.getElementById(textId).innerText = numberToArabicWords(Number(val));
+        };
+
+        // التبديل بين التبويبات
+        window.switchTab = (tab) => {
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            document.querySelector(`[onclick="switchTab('${tab}')"]`).classList.add('active');
+            document.getElementById(`section-${tab}`).classList.remove('hidden');
+            
+            if(tab === 'supplier') loadSuppliersList();
+            if(tab === 'sale') { loadCategories(); loadMultiCampaigns(); }
+        };
+
+        // بناء الجداول
+        function buildTable(tbodyId, prefix) {
+            const tbody = document.getElementById(tbodyId); 
+            tbody.innerHTML = '';
+            provinces.forEach(p => { 
+                tbody.innerHTML += `
+                <tr>
+                    <td class="text-[10px] font-bold text-white">${p}</td>
+                    <td>
+                        <input type="number" id="${prefix}-price-${p}" oninput="updatePriceWords('${prefix}-price-${p}', '${prefix}-price-text-${p}')" class="w-16 text-center">
+                        <span id="${prefix}-price-text-${p}" class="price-text"></span>
+                    </td>
+                    <td>
+                        <input type="number" id="${prefix}-free-${p}" oninput="updatePriceWords('${prefix}-free-${p}', '${prefix}-free-text-${p}')" class="w-16 text-center">
+                        <span id="${prefix}-free-text-${p}" class="price-text"></span>
+                    </td>
+                    <td><input type="checkbox" id="${prefix}-status-${p}" checked></td>
+                </tr>`; 
+            });
+        }
+
+        // --- الموردين ---
+        window.loadSuppliersList = async () => {
+            const list = document.getElementById('suppliers-list');
+            try {
+                const snap = await getDocs(collection(db, "suppliers"));
+                list.innerHTML = '';
+                if(snap.empty) { list.innerHTML = '<p class="text-zinc-500 text-center">لا يوجد موردين حالياً</p>'; return; }
+                snap.forEach(d => { 
+                    list.innerHTML += `<div class="supplier-item" onclick="openSupEditor('${d.id}', '${d.data().name}')"><span class="text-xs font-black text-white">${d.data().name}</span><i class="fas fa-chevron-left text-zinc-700"></i></div>`; 
+                });
+            } catch (e) { console.error("Error loading suppliers:", e); }
+        };
+
+        window.openSupEditor = async (id, name) => {
+            currentSupId = id; 
+            document.getElementById('selected-sup-name').innerText = `إدارة شحن: ${name}`;
+            document.getElementById('supplier-editor').classList.remove('hidden');
+            const snap = await getDoc(doc(db, "settings", `shipping_sup_${id}`));
+            const r = snap.exists() ? snap.data().rates : {};
+            provinces.forEach(p => { 
+                document.getElementById(`sup-price-${p}`).value = r[p]?.price || ''; 
+                updatePriceWords(`sup-price-${p}`, `sup-price-text-${p}`);
+                document.getElementById(`sup-free-${p}`).value = r[p]?.free_limit || ''; 
+                updatePriceWords(`sup-free-${p}`, `sup-free-text-${p}`);
+                document.getElementById(`sup-status-${p}`).checked = r[p]?.active ?? true; 
+            });
+        };
+
+        window.saveSupplierShipping = async () => {
+            let rates = {}; provinces.forEach(p => { rates[p] = { price: Number(document.getElementById(`sup-price-${p}`).value), free_limit: Number(document.getElementById(`sup-free-${p}`).value), active: document.getElementById(`sup-status-${p}`).checked }; });
+            await setDoc(doc(db, "settings", `shipping_sup_${currentSupId}`), { rates, updatedAt: serverTimestamp() }); alert("✅ تم تحديث شحن المورد");
+        };
+
+        window.closeSupEditor = () => document.getElementById('supplier-editor').classList.add('hidden');
+
+        // --- الخصومات ---
+        window.loadCategories = async () => {
+            const sel = document.getElementById('sale-target');
+            try {
+                const snap = await getDocs(query(collection(db, "categories"), orderBy("order", "asc")));
+                sel.innerHTML = '<option value="all">كامل المتجر (عام)</option>';
+                snap.forEach(d => { 
+                    if(d.data().type === 'MAIN') sel.innerHTML += `<option value="${d.id}">${d.data().name}</option>`; 
+                });
+            } catch (e) { console.error("Error categories:", e); }
+        };
+
+        window.addNewCampaign = async () => {
+            const sel = document.getElementById('sale-target');
+            const tid = sel.value; const tname = sel.options[sel.selectedIndex].text;
+            const pc = Number(document.getElementById('sale-percent').value);
+            const ref = doc(db, "settings", "multi_campaigns");
+            const snap = await getDoc(ref); let list = snap.exists() ? snap.data().list : {};
+            list[tid] = { name: tname, percent: pc, active: true };
+            await setDoc(ref, { list, updatedAt: serverTimestamp() }); 
+            loadMultiCampaigns();
+        };
+
+        window.loadMultiCampaigns = async () => {
+            const div = document.getElementById('active-campaigns-list');
+            const snap = await getDoc(doc(db, "settings", "multi_campaigns"));
+            if (!snap.exists() || Object.keys(snap.data().list || {}).length === 0) { div.innerHTML = '<p class="text-[10px] text-zinc-700 text-center py-4">لا توجد خصومات فعالة</p>'; return; }
+            const list = snap.data().list; div.innerHTML = '';
+            for (const id in list) { div.innerHTML += `<div class="campaign-item"><div><span class="text-[10px] text-zinc-500 block font-black uppercase">${list[id].name}</span><span class="text-lg font-black text-orange-500">${list[id].percent}%-</span></div><button onclick="deleteCampaign('${id}')" class="text-red-500"><i class="fas fa-trash-alt"></i></button></div>`; }
+        };
+
+        window.deleteCampaign = async (id) => {
+            const ref = doc(db, "settings", "multi_campaigns");
+            const snap = await getDoc(ref); let list = snap.data().list; delete list[id];
+            await setDoc(ref, { list, updatedAt: serverTimestamp() }); 
+            loadMultiCampaigns();
+        };
+
+        // --- الفرع الرئيسي ---
+        window.saveBranchShipping = async () => {
+            let rates = {}; provinces.forEach(p => { rates[p] = { price: Number(document.getElementById(`branch-price-${p}`).value), free_limit: Number(document.getElementById(`branch-free-${p}`).value), active: document.getElementById(`branch-status-${p}`).checked }; });
+            await setDoc(doc(db, "settings", "shipping_branch_detailed"), { rates, updatedAt: serverTimestamp() }); alert("✅ تم حفظ إعدادات الرئيسي");
+        };
+
+        // تشغيل الصفحة
+        document.addEventListener('DOMContentLoaded', async () => {
+            buildTable('branch-shipping-body', 'branch');
+            buildTable('sup-shipping-body', 'sup');
+            
+            // تحميل بيانات الرئيسي
+            const snap = await getDoc(doc(db, "settings", "shipping_branch_detailed"));
+            if(snap.exists()){
+                const r = snap.data().rates; 
+                provinces.forEach(p => { 
+                    if(r[p]) { 
+                        const pInput = document.getElementById(`branch-price-${p}`);
+                        const fInput = document.getElementById(`branch-free-${p}`);
+                        pInput.value = r[p].price;
+                        fInput.value = r[p].free_limit;
+                        updatePriceWords(`branch-price-${p}`, `branch-price-text-${p}`);
+                        updatePriceWords(`branch-free-${p}`, `branch-free-text-${p}`);
+                        document.getElementById(`branch-status-${p}`).checked = r[p].active;
+                    } 
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الحسابات والمالية | Style Family</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Tajawal', sans-serif; background-color: #09090b; color: #f4f4f5; padding-bottom: 100px; }
+        :root { --rust: #c25d33; --green: #10b981; --red: #ef4444; }
+        
+        .nav-tab { flex: 1; padding: 15px 5px; text-align: center; font-size: 11px; font-weight: 900; color: #71717a; cursor: pointer; border-bottom: 2px solid transparent; transition: 0.3s; }
+        .nav-tab.active { color: var(--rust); border-bottom-color: var(--rust); background: linear-gradient(to top, #c25d3310, transparent); }
+
+        .stat-card { background: #18181b; border: 1px solid #27272a; border-radius: 20px; padding: 20px; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
+        .glass-input { background: #0c0c0e; border: 1px solid #27272a; color: white; padding: 10px; border-radius: 10px; width: 100%; outline: none; margin-bottom: 10px; font-size: 12px; transition: 0.3s; }
+        .glass-input:focus { border-color: var(--rust); }
+        
+        .finance-table { width: 100%; border-collapse: separate; border-spacing: 0; background: #18181b; border-radius: 16px; overflow: hidden; border: 1px solid #27272a; margin-top: 10px; }
+        .finance-table th { background: #121214; color: #a1a1aa; font-size: 10px; font-weight: 900; padding: 12px; text-align: center; border-bottom: 1px solid #3f3f46; }
+        .finance-table td { padding: 10px; border-bottom: 1px solid #27272a; font-size: 11px; text-align: center; color: #e4e4e7; border-left: 1px solid #27272a; }
+        .finance-table tr:last-child td { border-bottom: none; font-weight: 900; background: #27272a; color: white; }
+        .finance-table tr:hover { background: #27272a; }
+
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(5px); }
+        .modal-overlay.active { display: flex !important; }
+        .modal-content { background: #18181b; border: 1px solid #27272a; width: 100%; max-width: 450px; border-radius: 25px; padding: 30px; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .hidden { display: none !important; }
+
+        .expense-action-btn { background: #18181b; border: 1px solid #27272a; padding: 20px; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: 0.3s; }
+        .expense-action-btn:hover { background: #27272a; border-color: var(--rust); transform: translateY(-5px); }
+        .expense-action-btn i { font-size: 24px; margin-bottom: 10px; }
+
+        /* تنسيق الوصل */
+        .invoice-modal-content { background: white; color: black; width: 210mm; max-width: 100%; padding: 0; border-radius: 0; overflow: hidden; height: 90vh; display: flex; flex-direction: column; }
+        .invoice-paper { padding: 30px; flex: 1; overflow-y: auto; font-family: 'Tajawal', sans-serif; background: white; display: flex; flex-direction: column; }
+        .inv-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; border-bottom: 2px solid black; padding-bottom: 15px; }
+        .inv-logo-box { text-align: center; display: flex; flex-direction: column; align-items: center; }
+        .inv-logo-img { height: 70px; width: auto; margin-bottom: 5px; display: block; object-fit: contain; } 
+        .inv-title { font-weight: 900; font-size: 20px; text-transform: uppercase; letter-spacing: 1px; border: 2px solid black; padding: 5px 20px; display: inline-block; margin-top: 5px; }
+        .inv-socials { text-align: left; font-size: 11px; font-weight: bold; display: flex; flex-direction: column; gap: 5px; }
+        .inv-social-row { border: 1px solid black; padding: 4px 10px; border-radius: 6px; display: flex; align-items: center; justify-content: flex-start; width: 160px; max-width: 160px; gap: 8px; overflow: hidden; white-space: nowrap; }
+        .inv-social-row span { overflow: hidden; text-overflow: ellipsis; direction: ltr; }
+        .inv-to-row { font-weight: bold; font-size: 14px; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+        .inv-name-box { border: 2px solid black; padding: 5px 25px; border-radius: 8px; font-weight: 900; background: #f9f9f9; min-width: 200px; }
+        .inv-table { width: 100%; border-collapse: collapse; border: 2px solid black; margin-bottom: 20px; }
+        .inv-table th { border: 1px solid black; background: #e5e5e5; padding: 10px; font-size: 12px; font-weight: 900; text-align: center; }
+        .inv-table td { border: 1px solid black; padding: 8px; font-size: 12px; text-align: center; font-weight: bold; }
+        .inv-total-row td { background: #e5e5e5; font-weight: 900; border-top: 2px solid black; font-size: 13px; }
+        .inv-footer { margin-top: auto; padding-top: 20px; }
+        .inv-signatures-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; padding: 0 20px; }
+        .inv-sig-box { text-align: center; font-weight: bold; font-size: 14px; width: 150px; }
+        .inv-sig-line { margin-top: 40px; border-top: 2px dotted black; width: 100%; }
+        .inv-info-row { border-top: 2px solid black; padding-top: 10px; display: flex; justify-content: center; gap: 20px; font-size: 11px; font-weight: bold; flex-wrap: wrap; }
+        .inv-info-item { display: flex; align-items: center; gap: 5px; }
+
+        @media print {
+            body * { visibility: hidden; }
+            #invoice-view-modal, #invoice-view-modal * { visibility: visible; }
+            #invoice-view-modal { position: fixed; left: 0; top: 0; width: 100%; height: 100%; background: white; z-index: 9999; padding: 0; display: block !important; }
+            .invoice-paper { padding: 10mm; height: 100%; overflow: visible; }
+            .invoice-modal-content { height: 100%; width: 100%; box-shadow: none; border: none; }
+            .no-print { display: none !important; } 
+            .glass-card, .nav-tab, nav { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="flex border-b border-zinc-800 sticky top-0 bg-[#09090b] z-50 no-print">
+        <div class="nav-tab active" onclick="switchTab('overview')">تحليل الأقسام</div>
+        <div class="nav-tab" onclick="switchTab('expenses')">المصاريف</div>
+        <div class="nav-tab" onclick="switchTab('drivers')">ذمة المندوبين</div>
+    </nav>
+
+    <main class="p-4 max-w-6xl mx-auto no-print">
+        <section id="section-overview" class="tab-content">
+            <div class="flex flex-wrap gap-3 mb-6 bg-[#121214] p-4 rounded-2xl border border-zinc-800 items-center justify-between">
+                <h3 class="text-white font-black text-sm flex items-center gap-2"><i class="fas fa-chart-pie text-rust"></i> تقرير الأرباح:</h3>
+                <div class="flex gap-2">
+                    <select id="filter-date" onchange="calculateOverview()" class="glass-input w-auto">
+                        <option value="today">اليوم</option>
+                        <option value="week">هذا الأسبوع</option>
+                        <option value="month" selected>هذا الشهر</option>
+                        <option value="year">هذا العام</option>
+                        <option value="all">كل الوقت</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
+                <div class="stat-card bg-blue-900/10 border-blue-900/30"><p class="text-[9px] text-blue-400 font-black uppercase mb-1">إجمالي المبيعات</p><h2 id="var-sales" class="text-xl font-black text-blue-500">0</h2></div>
+                <div class="stat-card bg-red-900/10 border-red-900/30"><p class="text-[9px] text-red-400 font-black uppercase mb-1">إجمالي التكلفة (شراء)</p><h2 id="var-cost" class="text-xl font-black text-red-500">0</h2></div>
+                <div class="stat-card bg-orange-900/10 border-orange-900/30"><p class="text-[9px] text-orange-400 font-black uppercase mb-1">أجور التوصيل (مندوب)</p><h2 id="var-delivery" class="text-xl font-black text-orange-500">0</h2></div>
+                <div class="stat-card bg-zinc-800 border-zinc-700"><p class="text-[9px] text-zinc-400 font-black uppercase mb-1">المصاريف العامة</p><h2 id="var-expenses" class="text-xl font-black text-zinc-300">0</h2></div>
+                <div class="stat-card bg-emerald-900/20 border-emerald-500/50 transform scale-105 shadow-lg shadow-emerald-900/20"><p class="text-[9px] text-emerald-400 font-black uppercase mb-1">صافي الربح النهائي 🏆</p><h2 id="var-profit" class="text-2xl font-black text-emerald-400">0</h2><p class="text-[7px] text-emerald-400/50 mt-1">(بيع - شراء - توصيل - مصاريف)</p></div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="finance-table">
+                    <thead>
+                        <tr>
+                            <th class="text-right pr-4">المتجر / الممول</th>
+                            <th class="text-purple-400">الممول - الفرع</th>
+                            <th>العدد 📦</th>
+                            <th>المبيعات (بيع) 💰</th>
+                            <th class="text-red-400">التكلفة (شراء) 📉</th>
+                            <th class="text-orange-400">التوصيل 🚚</th>
+                            <th class="text-emerald-500">الربح التشغيلي 💵</th>
+                            <th>الإجراءات</th> </tr>
+                    </thead>
+                    <tbody id="finance-table-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="section-expenses" class="tab-content hidden">
+            <div class="grid grid-cols-3 gap-4 mb-6">
+                <div onclick="openModalById('modal-expense')" class="expense-action-btn">
+                    <i class="fas fa-receipt text-red-500"></i>
+                    <h3 class="font-black text-white text-xs">تسجيل مصروف</h3>
+                </div>
+                <div onclick="openModalById('modal-shopping')" class="expense-action-btn">
+                    <i class="fas fa-shopping-cart text-blue-500"></i>
+                    <h3 class="font-black text-white text-xs">تسجيل مشتريات</h3>
+                </div>
+                <div onclick="openModalById('modal-salary')" class="expense-action-btn">
+                    <i class="fas fa-money-bill-wave text-green-500"></i>
+                    <h3 class="font-black text-white text-xs">تسجيل رواتب</h3>
+                </div>
+            </div>
+            <div class="bg-[#121214] p-6 rounded-2xl border border-zinc-800">
+                <h3 class="font-black text-white text-lg mb-4">سجل الحركات والصرفيات</h3>
+                <div class="overflow-x-auto">
+                    <table class="finance-table">
+                        <thead>
+                            <tr><th class="text-right pr-4">النوع</th><th class="text-red-500">مجموع الصرفيات</th><th>التفاصيل</th></tr>
+                        </thead>
+                        <tbody id="expenses-summary-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="section-drivers" class="tab-content hidden">
+            <div class="bg-[#121214] p-6 rounded-2xl border border-zinc-800">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-black text-white text-lg">ذمة المندوبين والممولين</h3>
+                    <p class="text-xs text-zinc-500">* ملاحظة: البيانات هنا تعتمد على فلتر التاريخ في "تحليل الأقسام"</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="finance-table">
+                        <thead>
+                            <tr>
+                                <th class="text-right pr-4">اسم الممول وعنوانه</th>
+                                <th class="text-blue-400">المبلغ (الربح التشغيلي)</th>
+                                <th class="text-green-500">سدد</th>
+                                <th class="text-red-500">الباقي</th>
+                                <th>إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="drivers-ledger-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="modal-expense" class="modal-overlay">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-black text-white text-lg flex items-center gap-2"><i class="fas fa-receipt text-red-500"></i> تسجيل مصروف</h3>
+                <button onclick="closeModalById('modal-expense')" class="text-zinc-500 hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="expense-form" class="space-y-3">
+                <select id="ex-type" class="glass-input" onchange="updateExpenseFields()">
+                    <option value="" disabled selected>-- اختر نوع المصروف --</option>
+                    <option value="marketing">📢 تسويق</option>
+                    <option value="ads">📺 إعلانات</option>
+                    <option value="operational">⚡ تشغيل (كهرباء/انترنت)</option>
+                    <option value="rent">🏠 إيجار</option>
+                    <option value="other">أخرى</option>
+                </select>
+                <div id="ex-dynamic-fields" class="space-y-3"></div>
+                <input type="hidden" id="ex-title"> 
+                <input type="text" id="ex-recipient" placeholder="اسم الشخص / المستلم" class="glass-input">
+                <div class="grid grid-cols-2 gap-3">
+                    <input type="number" id="ex-amount" placeholder="المبلغ" class="glass-input" required>
+                    <select id="ex-duration" class="glass-input"><option value="once">مرة واحدة</option><option value="daily">يومي</option><option value="weekly">أسبوعي</option><option value="monthly">شهري</option><option value="yearly">سنوي</option></select>
+                </div>
+                <input type="date" id="ex-date" class="glass-input text-zinc-400">
+                <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-black mt-2">حفظ المصروف</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-shopping" class="modal-overlay">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-black text-white text-lg flex items-center gap-2"><i class="fas fa-shopping-cart text-blue-500"></i> تسجيل مشتريات</h3>
+                <button onclick="closeModalById('modal-shopping')" class="text-zinc-500 hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="shopping-form" class="space-y-3">
+                <input type="text" id="shop-title" placeholder="اسم المادة المشتراة" class="glass-input" required>
+                <input type="text" id="shop-recipient" placeholder="اسم المتجر / البائع" class="glass-input">
+                <div class="grid grid-cols-2 gap-3">
+                    <input type="number" id="shop-amount" placeholder="المبلغ" class="glass-input" required>
+                    <select id="shop-duration" class="glass-input"><option value="once">مرة واحدة</option><option value="daily">يومي</option><option value="weekly">أسبوعي</option><option value="monthly">شهري</option></select>
+                </div>
+                <select id="shop-type" class="glass-input"><option value="packaging" selected>📦 تغليف</option><option value="operational">⚡ تشغيل</option><option value="other">أخرى</option></select>
+                <input type="date" id="shop-date" class="glass-input text-zinc-400">
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-black mt-2">حفظ الشراء</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-salary" class="modal-overlay">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-black text-white text-lg flex items-center gap-2"><i class="fas fa-money-bill-wave text-green-500"></i> تسجيل رواتب</h3>
+                <button onclick="closeModalById('modal-salary')" class="text-zinc-500 hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="salary-form" class="space-y-3">
+                <input type="text" id="sal-title" placeholder="وصف الراتب (راتب شهر كذا)" class="glass-input" required>
+                <input type="text" id="sal-recipient" placeholder="اسم الموظف" class="glass-input" required>
+                <div class="grid grid-cols-2 gap-3">
+                    <input type="number" id="sal-amount" placeholder="المبلغ" class="glass-input" required>
+                    <select id="sal-duration" class="glass-input"><option value="monthly" selected>شهري</option><option value="weekly">أسبوعي</option><option value="once">مرة واحدة (مكافأة)</option></select>
+                </div>
+                <select id="sal-type" class="glass-input"><option value="salary" selected>👨‍💼 رواتب</option></select>
+                <input type="date" id="sal-date" class="glass-input text-zinc-400">
+                <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-xl font-black mt-2">صرف الراتب</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-details" class="modal-overlay">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="flex justify-between items-center mb-4 border-b border-zinc-800 pb-3">
+                <h3 id="details-modal-title" class="font-black text-white text-lg">التفاصيل</h3>
+                <button onclick="closeModalById('modal-details')" class="text-zinc-500 hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="details-list-container" class="space-y-2 overflow-y-auto max-h-[500px] pr-2"></div>
+        </div>
+    </div>
+
+    <div id="modal-settle" class="modal-overlay">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-black text-white text-lg flex items-center gap-2"><i class="fas fa-hand-holding-usd text-green-500"></i> تسديد مبلغ</h3>
+                <button onclick="closeModalById('modal-settle')" class="text-zinc-500 hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="settle-form" class="space-y-3">
+                <input type="hidden" id="settle-target-id">
+                <input type="text" id="settle-target-name" class="glass-input bg-zinc-800 text-zinc-500" readonly>
+                <div class="grid grid-cols-2 gap-3">
+                    <input type="number" id="settle-amount" placeholder="المبلغ المسدد" class="glass-input" required>
+                    <input type="date" id="settle-date" class="glass-input text-zinc-400">
+                </div>
+                <textarea id="settle-note" placeholder="ملاحظة" class="glass-input"></textarea>
+                <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-xl font-black mt-2">تسجيل التسديد</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="invoice-view-modal" class="modal-overlay" style="z-index: 9999;">
+        <div class="modal-content invoice-modal-content">
+            <div class="bg-zinc-800 p-2 flex justify-between items-center no-print">
+                <h3 class="text-white text-xs font-bold">معاينة كشف الحساب</h3>
+                <div class="flex gap-2">
+                    <button onclick="window.print()" class="bg-blue-600 text-white px-3 py-1 rounded text-xs hover:bg-blue-700 font-bold"><i class="fas fa-print"></i> طباعة</button>
+                    <button onclick="document.getElementById('invoice-view-modal').classList.remove('active')" class="bg-red-600 text-white px-3 py-1 rounded text-xs hover:bg-red-700 font-bold">إغلاق ✖</button>
+                </div>
+            </div>
+            <div class="invoice-paper" id="invoice-paper-body">
+                <div class="inv-header">
+                    <div class="inv-socials">
+                        <div class="inv-social-row" id="inv-soc-fb"><i class="fab fa-facebook-f text-blue-800"></i> <span id="txt-fb">---</span></div>
+                        <div class="inv-social-row" id="inv-soc-wa"><i class="fab fa-whatsapp text-green-600"></i> <span id="txt-wa">---</span></div>
+                    </div>
+                    <div class="inv-logo-box">
+                        <img src="https://via.placeholder.com/150" id="inv-logo-img-src" class="inv-logo-img" alt="Company Logo">
+                        <div class="inv-title" id="inv-store-name">Style Family</div>
+                    </div>
+                    <div class="inv-socials" style="text-align: right;">
+                        <div class="inv-social-row" id="inv-soc-insta"><i class="fab fa-instagram text-pink-700"></i> <span id="txt-insta">---</span></div>
+                        <div class="inv-social-row" id="inv-soc-tiktok"><i class="fab fa-tiktok text-black"></i> <span id="txt-tiktok">---</span></div>
+                    </div>
+                </div>
+                <div class="inv-to-row"><span>إلى السيد:</span><span class="inv-name-box" id="inv-target-name">---</span></div>
+                <table class="inv-table">
+                    <thead id="inv-table-head">
+                        <tr><th style="width: 50px;">ت</th><th>اسم المادة</th><th>سعر البيع</th><th>سعر الشراء</th><th>سعر التوصيل</th><th>صافي الربح</th></tr>
+                    </thead>
+                    <tbody id="inv-table-rows"></tbody>
+                    <tfoot class="inv-total-row" id="inv-table-foot"><tr><td colspan="2">المجموع</td><td id="inv-sum-sell">0</td><td id="inv-sum-buy">0</td><td id="inv-sum-del">0</td><td id="inv-sum-profit">0</td></tr></tfoot>
+                </table>
+                <div class="inv-footer">
+                    <div class="inv-signatures-row"><div class="inv-sig-box">المحاسب<div class="inv-sig-line"></div></div><div class="inv-sig-box">الممول<div class="inv-sig-line"></div></div></div>
+                    <div class="inv-info-row">
+                        <div class="inv-info-item"><i class="fas fa-globe"></i> <span id="inv-footer-site">www.example.com</span></div>
+                        <div class="inv-info-item"><i class="fas fa-envelope"></i> <span id="inv-footer-email">info@example.com</span></div>
+                        <div class="inv-info-item"><i class="fas fa-phone"></i> <span id="inv-footer-phone-bottom">07700000000</span></div>
+                        <div class="inv-info-item"><i class="fas fa-map-marker-alt"></i> <span id="inv-footer-address">العراق</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, query, onSnapshot, doc, getDoc, addDoc, deleteDoc, serverTimestamp, orderBy, where, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = { apiKey: "AIzaSyCyEE_ZhEy3nHCnsTbc_NTomf4mynaCNhk", authDomain: "style-family-store.firebaseapp.com", projectId: "style-family-store", storageBucket: "style-family-store.firebasestorage.app", messagingSenderId: "762312513255", appId: "1:762312513255:web:1097f9c2446a7fd1bdb442" };
+        const app = initializeApp(firebaseConfig); const db = getFirestore(app);
+
+        let rawOrders = [], rawExpenses = [], productCostCache = {}, allTransactions = [], suppliersFullData = {};
+        window.ledgerDataCache = {}; 
+        let companySettings = { name: 'Style Family', phone: '', address: '', fb: '', insta: '', wa: '', tiktok: '', email: 'info@stylefamily.com', website: 'style-family.com', logoUrl: 'https://via.placeholder.com/150' };
+
+        window.openModalById = (id) => { const el = document.getElementById(id); if(el) el.classList.add('active'); };
+        window.closeModalById = (id) => { const el = document.getElementById(id); if(el) el.classList.remove('active'); };
+        
+        window.switchTab = (tab) => {
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(s => s.classList.add('hidden'));
+            document.querySelector(`[onclick="switchTab('${tab}')"]`).classList.add('active');
+            document.getElementById(`section-${tab}`).classList.remove('hidden');
+        };
+
+        window.updateExpenseFields = () => {
+            const type = document.getElementById('ex-type').value;
+            const container = document.getElementById('ex-dynamic-fields');
+            if(!container) return;
+            container.innerHTML = ''; 
+            if (type === 'ads') {
+                container.innerHTML = `<label class="text-[10px] text-zinc-400 font-bold">مكان الإعلان:</label><input type="text" id="ex-dyn-location" placeholder="مثلاً: فيسبوك، انستغرام، تلفزيون" class="glass-input">`;
+            } else if (type === 'operational') {
+                container.innerHTML = `<label class="text-[10px] text-zinc-400 font-bold">نوع التشغيل:</label><select id="ex-dyn-subtype" class="glass-input"><option value="كهرباء">كهرباء</option><option value="انترنت">انترنت</option></select><input type="text" id="ex-dyn-desc" placeholder="وصف / ملاحظات (اختياري)" class="glass-input">`;
+            } else if (type === 'other') {
+                container.innerHTML = `<input type="text" id="ex-dyn-type" placeholder="نوع الصرف" class="glass-input"><input type="text" id="ex-dyn-desc" placeholder="وصف" class="glass-input">`;
+            } else if (type === 'marketing') {
+                 container.innerHTML = `<input type="text" id="ex-dyn-desc" placeholder="وصف التسويق" class="glass-input">`;
+            }
+        };
+
+        window.setTodayDate = () => {
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            ['ex-date', 'shop-date', 'sal-date', 'settle-date'].forEach(id => {
+                const el = document.getElementById(id);
+                if(el) el.value = `${yyyy}-${mm}-${dd}`;
+            });
+        };
+        setTimeout(window.setTodayDate, 500);
+
+        async function loadSettings() {
+            try {
+                const d = await getDoc(doc(db, "settings", "general"));
+                if(d.exists()) {
+                    const data = d.data();
+                    companySettings = { 
+                        name: data.storeName || 'Style Family', phone: data.phone||'', 
+                        address: (data.addr1_gov ? data.addr1_gov + ' - ' + (data.addr1_area||'') : 'العراق'),
+                        fb: data.facebook||'', insta: data.instagram||'', wa: data.phone||'', tiktok: data.tiktok||'', 
+                        email: data.email||'', website: 'style-family.com', logoUrl: data.logoUrl||'https://via.placeholder.com/150'
+                    };
+                }
+            } catch(e) { console.log(e); }
+        }
+        loadSettings();
+
+        // --- تحميل البيانات ---
+        onSnapshot(collection(db, "products"), (snap) => { 
+            productCostCache = {}; 
+            snap.forEach(d => { const p=d.data(); if(p.name) productCostCache[p.name.trim()] = Number(p.price_buy||0); }); 
+            if(rawOrders.length>0) calculateOverview(); 
+        });
+
+        onSnapshot(query(collection(db, "orders"), where("status", "==", "المكتملة")), (snap) => { 
+            rawOrders = snap.docs.map(d => { 
+                const data = d.data(); 
+                const date = data.createdAt?(data.createdAt.toDate?data.createdAt.toDate():new Date(data.createdAt)):new Date(); 
+                return {...data, dateObj: date}; 
+            }); 
+            calculateOverview(); 
+        });
+        
+        onSnapshot(query(collection(db, "expenses"), orderBy("date", "desc")), (snap) => { 
+            rawExpenses = snap.docs.map(d => ({id: d.id, ...d.data()})); 
+            renderExpensesOverview(); 
+            calculateOverview(); 
+        });
+
+        onSnapshot(query(collection(db, "transactions"), orderBy("createdAt", "desc")), (snap) => { 
+            allTransactions = snap.docs.map(d => {
+                const data = d.data();
+                return {id: d.id, ...data, dateObj: data.createdAt ? data.createdAt.toDate() : new Date()};
+            });
+            calculateOverview(); 
+        });
+
+        onSnapshot(collection(db, "suppliers"), (snap) => { 
+            suppliersFullData = {}; 
+            snap.forEach(d => { const data = d.data(); suppliersFullData[d.id] = { name: data.name, address: data.address || '' }; }); 
+            if(rawOrders.length > 0) calculateOverview(); 
+        });
+
+        function renderExpensesOverview() {
+            const tbody = document.getElementById('expenses-summary-body');
+            if(!tbody) return;
+            tbody.innerHTML = '';
+            const categories = {
+                'expense': { label: 'تسجيل المصروفات', total: 0, items: [] },
+                'shopping': { label: 'تسجيل المشتريات', total: 0, items: [] },
+                'salary': { label: 'تسجيل الرواتب', total: 0, items: [] }
+            };
+            rawExpenses.forEach(ex => {
+                let cat = ex.category;
+                if (!cat) { 
+                    if (ex.type === 'salary') cat = 'salary';
+                    else if (ex.title && ex.title.includes('شراء')) cat = 'shopping'; 
+                    else cat = 'expense';
+                }
+                if (categories[cat]) { categories[cat].total += Number(ex.amount || 0); categories[cat].items.push(ex); }
+            });
+            for (const [key, data] of Object.entries(categories)) {
+                tbody.innerHTML += `<tr><td class="text-right pr-4 font-bold text-white">${data.label}</td><td class="text-red-500 font-black">${data.total.toLocaleString()} د.ع</td><td><button onclick='openDetails("${key}")' class="bg-zinc-700 hover:bg-zinc-600 text-white px-3 py-1 rounded text-xs font-bold transition"><i class="fas fa-list"></i> تفاصيل</button></td></tr>`;
+            }
+            window.categorizedExpenses = categories;
+        }
+
+        window.openDetails = (categoryKey) => {
+            if(!window.categorizedExpenses) return;
+            const data = window.categorizedExpenses[categoryKey];
+            document.getElementById('details-modal-title').innerText = data.label;
+            const container = document.getElementById('details-list-container');
+            container.innerHTML = '';
+            data.items.forEach(ex => {
+                const durationDict = { 'once': 'مرة واحدة', 'daily': 'يومي', 'weekly': 'أسبوعي', 'monthly': 'شهري', 'yearly': 'سنوي' };
+                const durationTxt = durationDict[ex.duration] || '';
+                container.innerHTML += `<div class="flex justify-between items-center bg-[#18181b] border border-zinc-800 p-3 rounded-xl mb-2"><div><h4 class="text-white text-xs font-bold">${ex.title} <span class="text-[9px] text-zinc-400 font-normal">(${ex.recipient || 'بدون اسم'})</span></h4><p class="text-[9px] text-zinc-500">${ex.date} • ${translateType(ex.type)} • ${durationTxt}</p></div><div class="flex items-center gap-3"><span class="text-red-500 font-black text-sm">-${Number(ex.amount).toLocaleString()}</span><button onclick="deleteExpense('${ex.id}')" class="text-zinc-600 hover:text-red-500 text-[10px]"><i class="fas fa-trash"></i></button></div></div>`;
+            });
+            openModalById('modal-details');
+        };
+
+        window.calculateOverview = () => {
+            const timeFilter = document.getElementById('filter-date').value;
+            const now = new Date();
+            const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const startOfWeek = new Date(now.setDate(now.getDate() - now.getDay()));
+            const startOfMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+            const startOfYear = new Date(new Date().getFullYear(), 0, 1);
+
+            let statsByCategory = {}; 
+            let totalExpenses = 0;
+
+            rawOrders.forEach(o => {
+                let timeMatch = true;
+                if(timeFilter === 'today') timeMatch = o.dateObj >= startOfDay;
+                else if(timeFilter === 'week') timeMatch = o.dateObj >= startOfWeek;
+                else if(timeFilter === 'month') timeMatch = o.dateObj >= startOfMonth;
+                else if(timeFilter === 'year') timeMatch = o.dateObj >= startOfYear;
+
+                if (timeMatch && o.items && Array.isArray(o.items)) {
+                    const orderTotalQty = o.items.reduce((sum, i) => sum + Number(i.qty || 1), 0);
+                    const itemsTotalSell = o.items.reduce((sum, i) => sum + (Number(i.price || 0) * Number(i.qty || 1)), 0);
+                    let orderDeliveryCost = (Number(o.totalAmount || 0) - itemsTotalSell);
+                    if(orderDeliveryCost < 0) orderDeliveryCost = 0;
+
+                    o.items.forEach(item => {
+                        let displaySource = 'المتجر'; 
+                        let branchText = item.branchName ? item.branchName.trim() : "";
+
+                        if (branchText) {
+                            const foundId = Object.keys(suppliersFullData).find(id => {
+                                const supAddr = suppliersFullData[id].address ? suppliersFullData[id].address.trim() : "";
+                                if (supAddr && (branchText.includes(supAddr) || supAddr.includes(branchText))) return true;
+                                return false;
+                            });
+                            if (foundId) displaySource = suppliersFullData[foundId].name;
+                        }
+                        if (branchText === 'الفرع الرئيسي' || branchText === 'المخزن الرئيسي') displaySource = 'المتجر';
+
+                        let supplierWithBranch = displaySource + (branchText ? ' - ' + branchText : '');
+                        let sourceKey = displaySource + (branchText ? '_' + branchText : '');
+
+                        const qty = Number(item.qty || 1);
+                        const sales = Number(item.price || 0) * qty;
+                        
+                        let unitCost = Number(item.cost || 0);
+                        if(unitCost === 0 && item.name) unitCost = productCostCache[item.name.trim()] || 0;
+                        
+                        const totalCost = unitCost * qty;
+                        const deliveryShare = orderTotalQty > 0 ? (orderDeliveryCost * (qty / orderTotalQty)) : 0;
+
+                        if (timeMatch) {
+                            if(!statsByCategory[sourceKey]) {
+                                statsByCategory[sourceKey] = { displaySource: displaySource, supplierWithBranch: supplierWithBranch, qty: 0, sales: 0, cost: 0, delivery: 0, opProfit: 0, itemsList: [] };
+                            }
+                            
+                            statsByCategory[sourceKey].qty += qty;
+                            statsByCategory[sourceKey].sales += sales;
+                            statsByCategory[sourceKey].cost += totalCost;
+                            statsByCategory[sourceKey].delivery += deliveryShare;
+                            statsByCategory[sourceKey].opProfit += (sales - totalCost - deliveryShare);
+                            
+                            statsByCategory[sourceKey].itemsList.push({ 
+                                name: item.name, 
+                                qty: qty, 
+                                sell: sales, 
+                                buy: totalCost, 
+                                delivery: deliveryShare, 
+                                supplier: displaySource, 
+                                branchName: item.branchName,
+                                dateObj: o.dateObj
+                            });
+                        }
+                    });
+                }
+            });
+
+            rawExpenses.forEach(e => {
+                const expDate = new Date(e.date);
+                let timeMatch = true;
+                if(timeFilter === 'today') timeMatch = expDate >= startOfDay;
+                else if(timeFilter === 'week') timeMatch = expDate >= startOfWeek;
+                else if(timeFilter === 'month') timeMatch = expDate >= startOfMonth;
+                else if(timeFilter === 'year') timeMatch = expDate >= startOfYear;
+                if(timeMatch) totalExpenses += Number(e.amount || 0);
+            });
+
+            const analysisBody = document.getElementById('finance-table-body');
+            if(analysisBody) {
+                analysisBody.innerHTML = '';
+                let grandQty = 0, grandSales = 0, grandCost = 0, grandDelivery = 0, grandOpProfit = 0;
+
+                for (const [key, data] of Object.entries(statsByCategory)) {
+                    if (data.qty === 0) continue;
+                    grandQty += data.qty; grandSales += data.sales; grandCost += data.cost; grandDelivery += data.delivery; grandOpProfit += data.opProfit;
+                    const itemsJson = JSON.stringify(data.itemsList).replace(/"/g, '&quot;');
+                    analysisBody.innerHTML += `<tr><td class="text-right pr-4 text-white font-bold">${data.displaySource}</td><td class="text-purple-400 font-bold text-[10px]">${data.supplierWithBranch}</td><td>${data.qty}</td><td class="text-white font-bold">${data.sales.toLocaleString()}</td><td class="text-red-400 font-bold">${data.cost.toLocaleString()}</td><td class="text-orange-400">${Math.round(data.delivery).toLocaleString()}</td><td class="font-black ${data.opProfit>=0?'text-emerald-500':'text-red-500'}">${Math.round(data.opProfit).toLocaleString()}</td><td><button onclick="openInvoice('${data.displaySource}', ${itemsJson})" class="bg-zinc-700 hover:bg-zinc-600 text-white w-8 h-8 rounded-lg text-xs flex items-center justify-center transition"><i class="fas fa-file-invoice"></i></button></td></tr>`;
+                }
+                analysisBody.innerHTML += `<tr><td class="text-right pr-4">المجموع الكلي</td><td>-</td><td>${grandQty}</td><td>${grandSales.toLocaleString()}</td><td>${grandCost.toLocaleString()}</td><td>${Math.round(grandDelivery).toLocaleString()}</td><td class="${grandOpProfit>=0?'text-emerald-400':'text-red-400'}">${Math.round(grandOpProfit).toLocaleString()}</td><td></td></tr>`;
+                
+                document.getElementById('var-sales').innerText = grandSales ? grandSales.toLocaleString() + ' د.ع' : '0';
+                document.getElementById('var-cost').innerText = grandCost ? grandCost.toLocaleString() + ' د.ع' : '0';
+                document.getElementById('var-delivery').innerText = grandDelivery ? Math.round(grandDelivery).toLocaleString() + ' د.ع' : '0';
+                document.getElementById('var-expenses').innerText = totalExpenses ? totalExpenses.toLocaleString() + ' د.ع' : '0';
+                document.getElementById('var-profit').innerText = grandOpProfit ? Math.round(grandOpProfit - totalExpenses).toLocaleString() + ' د.ع' : '0';
+            }
+
+            renderDriversLedger(statsByCategory);
+        };
+
+        function renderDriversLedger(stats) {
+            const tbody = document.getElementById('drivers-ledger-body');
+            if(!tbody) return;
+            tbody.innerHTML = '';
+            
+            window.ledgerDataCache = {};
+
+            let paidByName = {};
+            let transactionsByName = {}; 
+
+            allTransactions.forEach(t => {
+                if (t.type === 'credit') { 
+                    const targetKey = t.targetId; 
+                    paidByName[targetKey] = (paidByName[targetKey] || 0) + Number(t.amount);
+                    if(!transactionsByName[targetKey]) transactionsByName[targetKey] = [];
+                    transactionsByName[targetKey].push(t);
+                }
+            });
+
+            for (const [key, data] of Object.entries(stats)) {
+                if(data.qty === 0) continue;
+                const required = data.opProfit;
+                const uniqueKey = data.supplierWithBranch; 
+                const paid = paidByName[uniqueKey] || 0;
+                const remaining = required - paid;
+
+                window.ledgerDataCache[uniqueKey] = {
+                    name: uniqueKey,
+                    orders: data.itemsList, 
+                    transactions: transactionsByName[uniqueKey] || [] 
+                };
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="text-right pr-4 font-bold text-white">${data.supplierWithBranch}</td>
+                        <td class="text-blue-400 font-bold">${Math.round(required).toLocaleString()}</td>
+                        <td class="text-green-500 font-bold">${Math.round(paid).toLocaleString()}</td>
+                        <td class="text-red-500 font-black">${Math.round(remaining).toLocaleString()}</td>
+                        <td class="flex gap-2 justify-center">
+                            <button onclick="openSettleModal('${uniqueKey}')" class="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded-lg text-xs font-bold transition">
+                                <i class="fas fa-hand-holding-usd"></i> تسديد
+                            </button>
+                            <button onclick="openLedgerStatement('${uniqueKey}')" class="bg-zinc-700 hover:bg-zinc-600 text-white px-3 py-1 rounded-lg text-xs font-bold transition">
+                                <i class="fas fa-file-invoice"></i> تفاصيل
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        window.openLedgerStatement = (key) => {
+            const data = window.ledgerDataCache[key];
+            if (!data) return alert("لا توجد بيانات متاحة");
+
+            let timeline = [];
+            data.orders.forEach(order => {
+                const profit = order.sell - order.buy - order.delivery;
+                timeline.push({ type: 'profit', amount: profit, date: order.dateObj ? new Date(order.dateObj) : new Date(), desc: `ربح: ${order.name} (x${order.qty})` });
+            });
+            data.transactions.forEach(trans => {
+                timeline.push({ type: 'payment', amount: trans.amount, date: trans.dateObj ? new Date(trans.dateObj) : new Date(), desc: trans.note ? `تسديد: ${trans.note}` : 'تسديد نقدي' });
+            });
+            timeline.sort((a, b) => a.date - b.date);
+            openInvoice(data.name, timeline, true);
+        };
+
+        window.openSettleModal = (name) => {
+            document.getElementById('settle-target-id').value = name; 
+            document.getElementById('settle-target-name').value = name;
+            document.getElementById('settle-amount').value = '';
+            document.getElementById('settle-note').value = '';
+            window.setTodayDate();
+            openModalById('modal-settle');
+        };
+
+        document.getElementById('settle-form').onsubmit = async (e) => {
+            e.preventDefault();
+            try {
+                await addDoc(collection(db, "transactions"), {
+                    targetType: 'driver_ledger', 
+                    targetId: document.getElementById('settle-target-id').value, 
+                    type: 'credit', 
+                    amount: Number(document.getElementById('settle-amount').value),
+                    note: document.getElementById('settle-note').value,
+                    createdAt: serverTimestamp()
+                });
+                closeModalById('modal-settle');
+                alert("✅ تم تسجيل التسديد");
+            } catch(err) { alert(err.message); }
+        };
+
+        function extractUsername(url) {
+            if (!url) return '---';
+            try { let clean = url.replace(/^(https?:\/\/)?(www\.)?/, ''); clean = clean.replace(/facebook\.com\//, '').replace(/instagram\.com\//, '').replace(/tiktok\.com\/@?/, ''); if(clean.endsWith('/')) clean = clean.slice(0, -1); return clean; } catch (e) { return url; }
+        }
+
+        window.openInvoice = (sourceName, items, isLedgerMode = false) => {
+            document.getElementById('inv-store-name').innerText = companySettings.name;
+            document.getElementById('inv-logo-img-src').src = companySettings.logoUrl;
+            document.getElementById('txt-fb').innerText = extractUsername(companySettings.fb);
+            document.getElementById('txt-insta').innerText = extractUsername(companySettings.insta);
+            document.getElementById('txt-wa').innerText = companySettings.wa || '---';
+            document.getElementById('txt-tiktok').innerText = extractUsername(companySettings.tiktok);
+            document.getElementById('inv-footer-site').innerText = companySettings.website;
+            document.getElementById('inv-footer-email').innerText = companySettings.email;
+            document.getElementById('inv-footer-phone-bottom').innerText = companySettings.phone;
+            document.getElementById('inv-footer-address').innerText = companySettings.address;
+            document.getElementById('inv-target-name').innerText = sourceName; 
+            
+            const thead = document.getElementById('inv-table-head');
+            const tbody = document.getElementById('inv-table-rows');
+            const tfoot = document.getElementById('inv-table-foot');
+            tbody.innerHTML = '';
+
+            if (isLedgerMode) {
+                thead.innerHTML = `<tr><th style="width: 100px;">التاريخ</th><th>التفاصيل</th><th>المبلغ (المطلوب)</th><th>التسديد</th><th>المتبقي</th></tr>`;
+                let runningBalance = 0; let totalRequired = 0; let totalPaid = 0;
+                items.forEach(item => {
+                    let required = 0; let paid = 0;
+                    if (item.type === 'profit') { required = Number(item.amount); runningBalance += required; totalRequired += required; } 
+                    else if (item.type === 'payment') { paid = Number(item.amount); runningBalance -= paid; totalPaid += paid; }
+                    const dateStr = item.date.toLocaleDateString('en-GB'); 
+                    tbody.innerHTML += `<tr><td style="font-size:10px;">${dateStr}</td><td style="text-align: right;">${item.desc}</td><td>${required > 0 ? required.toLocaleString() : '-'}</td><td>${paid > 0 ? paid.toLocaleString() : '-'}</td><td style="font-weight:900; direction:ltr;">${runningBalance.toLocaleString()}</td></tr>`;
+                });
+                tfoot.innerHTML = `<tr><td colspan="2">الرصيد النهائي</td><td id="inv-sum-req">${totalRequired.toLocaleString()}</td><td id="inv-sum-paid">${totalPaid.toLocaleString()}</td><td id="inv-sum-balance" style="font-size:16px;">${runningBalance.toLocaleString()}</td></tr>`;
+            } else {
+                thead.innerHTML = `<tr><th style="width: 50px;">ت</th><th>اسم المادة</th><th>سعر البيع</th><th>سعر الشراء</th><th>سعر التوصيل</th><th>صافي الربح</th></tr>`;
+                let sumSell = 0, sumBuy = 0, sumDel = 0, sumProf = 0;
+                items.forEach((item, index) => {
+                    const profit = item.sell - item.buy - item.delivery;
+                    sumSell += item.sell; sumBuy += item.buy; sumDel += item.delivery; sumProf += profit;
+                    tbody.innerHTML += `<tr><td>${index + 1}</td><td style="text-align: right; padding-right: 10px;">${item.name} <span style="font-size:9px;">(x${item.qty})</span></td><td>${item.sell.toLocaleString()}</td><td>${item.buy.toLocaleString()}</td><td>${Math.round(item.delivery).toLocaleString()}</td><td>${Math.round(profit).toLocaleString()}</td></tr>`;
+                });
+                tfoot.innerHTML = `<tr><td colspan="2">المجموع</td><td>${sumSell.toLocaleString()}</td><td>${sumBuy.toLocaleString()}</td><td>${sumDel.toLocaleString()}</td><td>${sumProf.toLocaleString()}</td></tr>`;
+            }
+            document.getElementById('invoice-view-modal').classList.add('active');
+        };
+
+        window.submitExpenseForm = async (prefix) => {
+            try { 
+                let title = document.getElementById(`${prefix}-title`).value;
+                if (prefix === 'ex') {
+                    const type = document.getElementById('ex-type').value;
+                    if (type === 'ads') title = `إعلان - ${document.getElementById('ex-dyn-location').value}`;
+                    else if (type === 'operational') title = `تشغيلية - ${document.getElementById('ex-dyn-subtype').value}` + (document.getElementById('ex-dyn-desc').value ? ` (${document.getElementById('ex-dyn-desc').value})` : '');
+                    else if (type === 'rent') title = `إيجار`;
+                    else if (type === 'other') title = `${document.getElementById('ex-dyn-type').value} - ${document.getElementById('ex-dyn-desc').value}`;
+                    else if (type === 'marketing') title = `تسويق` + (document.getElementById('ex-dyn-desc').value ? ` (${document.getElementById('ex-dyn-desc').value})` : '');
+                }
+                
+                let category = prefix === 'ex' ? 'expense' : (prefix === 'shop' ? 'shopping' : 'salary');
+
+                await addDoc(collection(db, "expenses"), { 
+                    category: category, 
+                    title: title, 
+                    recipient: document.getElementById(`${prefix}-recipient`).value, 
+                    amount: Number(document.getElementById(`${prefix}-amount`).value), 
+                    type: document.getElementById(`${prefix}-type`).value, 
+                    duration: document.getElementById(`${prefix}-duration`).value, 
+                    date: document.getElementById(`${prefix}-date`).value || new Date().toISOString(), 
+                    createdAt: serverTimestamp() 
+                }); 
+                
+                document.getElementById(`${prefix}-recipient`).value = '';
+                document.getElementById(`${prefix}-amount`).value = '';
+                if(prefix !== 'ex') document.getElementById(`${prefix}-title`).value = '';
+                window.setTodayDate(); 
+                closeModalById(`modal-${prefix === 'ex' ? 'expense' : (prefix === 'shop' ? 'shopping' : 'salary')}`);
+                alert("✅ تم"); 
+            } catch(err) { alert(err.message); } 
+        };
+
+        document.getElementById('expense-form').onsubmit = (e) => { e.preventDefault(); window.submitExpenseForm('ex'); };
+        document.getElementById('shopping-form').onsubmit = (e) => { e.preventDefault(); window.submitExpenseForm('shop'); };
+        document.getElementById('salary-form').onsubmit = (e) => { e.preventDefault(); window.submitExpenseForm('sal'); };
+        
+        window.deleteExpense = async (id) => { if(confirm("حذف؟")) await deleteDoc(doc(db, "expenses", id)); };
+        
+        function translateType(t) { const dict = { 'marketing': 'تسويق', 'ads': 'إعلانات', 'salary': 'راتب', 'operational': 'تشغيلي', 'packaging': 'تغليف', 'rent': 'إيجار', 'other': 'أخرى' }; return dict[t] || t; }
+    </script>
+</body>
+</html>

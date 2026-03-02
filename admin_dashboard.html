@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم | Style Family</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Tajawal', sans-serif; background-color: #000; color: #f4f4f5; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+        
+        /* --- القائمة الجانبية (Sidebar) --- */
+        aside { 
+            width: 260px; background: #121214; border-left: 1px solid #27272a; 
+            display: flex; flex-direction: column; padding: 20px 10px; 
+            height: 100%; flex-shrink: 0; overflow-y: auto; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); z-index: 1000;
+        }
+        
+        /* إعدادات الموبايل للقائمة */
+        @media (max-width: 768px) {
+            aside {
+                position: fixed;
+                top: 0; right: -280px; /* مخفية خارج الشاشة يميناً */
+                height: 100%;
+                box-shadow: -5px 0 20px rgba(0,0,0,0.7);
+            }
+            aside.active {
+                right: 0; /* تظهر عند التفعيل */
+            }
+            /* الشريط العلوي للموبايل فقط */
+            .mobile-header { display: flex !important; }
+        }
+
+        .mobile-header { 
+            display: none; justify-content: space-between; align-items: center; 
+            padding: 15px 20px; background: #121214; border-bottom: 1px solid #27272a; 
+        }
+
+        /* تظليل الخلفية في الموبايل */
+        .sidebar-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 900; 
+            display: none; backdrop-filter: blur(2px);
+        }
+        .sidebar-overlay.active { display: block; }
+
+        /* محتويات القائمة */
+        .logo-area { text-align: center; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid #27272a; }
+        .logo-area h1 { font-weight: 900; font-size: 18px; color: white; }
+        .logo-area span { font-size: 10px; color: #c25d33; font-weight: bold; letter-spacing: 1px; }
+
+        .nav-btn { width: 100%; text-align: right; padding: 12px 15px; border-radius: 12px; color: #a1a1aa; font-weight: bold; font-size: 12px; transition: 0.3s; cursor: pointer; display: flex; items-center; gap: 10px; margin-bottom: 5px; }
+        .nav-btn i { width: 20px; text-align: center; font-size: 14px; }
+        .nav-btn:hover { background: #18181b; color: white; transform: translateX(-3px); }
+        .nav-btn.active { background: linear-gradient(90deg, #c25d3320, transparent); color: #c25d33; border-right: 3px solid #c25d33; }
+
+        /* منطقة العرض الرئيسية */
+        main { flex: 1; background: #000; position: relative; height: 100%; display: flex; flex-direction: column; }
+        iframe { width: 100%; height: 100%; border: none; flex: 1; }
+
+        .user-profile { margin-top: auto; padding: 15px; background: #18181b; border-radius: 12px; display: flex; align-items: center; gap: 10px; border: 1px solid #27272a; }
+        .hidden { display: none !important; }
+        
+        aside::-webkit-scrollbar { width: 4px; }
+        aside::-webkit-scrollbar-thumb { background: #27272a; border-radius: 2px; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <div class="mobile-header">
+        <div class="flex items-center gap-3">
+            <button onclick="toggleSidebar()" class="text-white text-xl"><i class="fas fa-bars"></i></button>
+            <h1 class="font-black text-white text-sm">لوحة التحكم</h1>
+        </div>
+        <img src="logo.png" class="w-8 h-8 object-contain" onerror="this.style.display='none'">
+    </div>
+
+    <div class="flex h-full relative">
+        <aside id="main-sidebar">
+            <div class="logo-area">
+                <div class="flex justify-between items-start">
+                    <div class="w-full">
+                        <h1 class="text-[#c25d33] italic">Style Family</h1>
+                        <span>CONTROL PANEL v2.0</span>
+                    </div>
+                    <button onclick="toggleSidebar()" class="md:hidden text-zinc-500"><i class="fas fa-times"></i></button>
+                </div>
+            </div>
+
+            <nav id="sidebar-menu" class="space-y-1">
+                <div onclick="loadPage('dashboard_home.html', this)" class="nav-btn active">
+                    <i class="fas fa-chart-pie"></i> الرئيسية (الإحصائيات)
+                </div>
+
+                <div class="text-[9px] text-zinc-600 font-bold mt-4 mb-2 px-2 uppercase">إدارة المتجر</div>
+
+                <div id="menu-settings" onclick="loadPage('zone_settings.html.html', this)" class="nav-btn">
+                    <i class="fas fa-cog"></i> إعدادات المتجر
+                </div>
+                
+                <div id="menu-categories" onclick="loadPage('zone_categories.html.html', this)" class="nav-btn">
+                    <i class="fas fa-layer-group"></i> الأقسام والفئات
+                </div>
+
+                <div id="menu-products" onclick="loadPage('zone_products.html.html', this)" class="nav-btn">
+                    <i class="fas fa-tshirt"></i> المنتجات والمخزن
+                </div>
+
+                <div id="menu-orders" onclick="loadPage('zone_orders.html', this)" class="nav-btn">
+                    <i class="fas fa-box-open"></i> إدارة الطلبات
+                </div>
+
+                <div id="menu-customers" onclick="loadPage('zone_customers.html', this)" class="nav-btn">
+                    <i class="fas fa-users"></i> العملاء
+                </div>
+
+                <div class="text-[9px] text-zinc-600 font-bold mt-4 mb-2 px-2 uppercase">التواصل والإدارة</div>
+
+                <div id="menu-messages" onclick="loadPage('zone_messages.html', this)" class="nav-btn">
+                    <i class="fas fa-envelope"></i> الرسائل والتنبيهات
+                </div>
+
+                <div id="menu-finance" onclick="loadPage('zone_finance.html', this)" class="nav-btn">
+                    <i class="fas fa-wallet"></i> المالية والحسابات
+                </div>
+
+                <div id="menu-config" onclick="loadPage('zone_config.html.html', this)" class="nav-btn">
+                    <i class="fas fa-truck"></i> أسعار الشحن
+                </div>
+
+                <div id="menu-employees" onclick="loadPage('zone_employees.html', this)" class="nav-btn">
+                    <i class="fas fa-user-shield"></i> الموظفين والصلاحيات
+                </div>
+            </nav>
+
+            <div class="user-profile">
+                <div class="w-9 h-9 rounded-full bg-zinc-700 flex items-center justify-center text-sm text-white border border-zinc-600">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="flex-1 overflow-hidden">
+                    <h4 class="text-white text-[11px] font-bold truncate" id="admin-name">جاري التحميل...</h4>
+                    <p class="text-zinc-500 text-[9px]" id="admin-role">...</p>
+                </div>
+                <button onclick="logout()" class="w-8 h-8 flex items-center justify-center rounded-lg bg-red-900/20 text-red-500 hover:bg-red-500 hover:text-white transition" title="تسجيل الخروج">
+                    <i class="fas fa-sign-out-alt text-xs"></i>
+                </button>
+            </div>
+        </aside>
+
+        <main>
+            <iframe id="content-frame" src="dashboard_home.html" name="content-frame"></iframe>
+        </main>
+    </div>
+
+    <script>
+        // 1. التحقق من الدخول
+        const token = localStorage.getItem('sf_admin_token');
+        const role = localStorage.getItem('sf_emp_role');
+        const name = localStorage.getItem('sf_emp_name');
+
+        if (!token) window.location.href = 'admin_login.html';
+
+        // 2. تعبئة بيانات المستخدم
+        document.getElementById('admin-name').innerText = name || 'Admin';
+        const rolesAr = { 
+            'admin': 'المدير العام', 
+            'assistant': 'معاون مدير', 
+            'sales': 'مبيعات', 
+            'store': 'أمين مخزن', 
+            'driver': 'مندوب توصيل', 
+            'accountant': 'موظف حسابات' 
+        };
+        document.getElementById('admin-role').innerText = rolesAr[role] || role;
+
+        // 3. نظام الصلاحيات (إخفاء الأزرار حسب الدور)
+        // ملاحظة: تم إضافة 'menu-messages' للجميع لأن الكل يحتاج للتواصل مع الإدارة
+        
+        if (role === 'driver') {
+            const allowed = ['menu-orders', 'menu-messages'];
+            hideAllExcept(allowed);
+        } else if (role === 'store') {
+            const allowed = ['menu-products', 'menu-orders', 'menu-categories', 'menu-messages'];
+            hideAllExcept(allowed);
+        } else if (role === 'sales') {
+            const allowed = ['menu-orders', 'menu-customers', 'menu-products', 'menu-config', 'menu-messages'];
+            hideAllExcept(allowed);
+        } else if (role === 'accountant') {
+            const allowed = ['menu-finance', 'menu-orders', 'menu-customers', 'menu-messages'];
+            hideAllExcept(allowed);
+        }
+        // المدير والمعاون يرون كل شيء
+
+        function hideAllExcept(allowedIds) {
+            const allMenus = [
+                'menu-settings', 'menu-categories', 'menu-products', 
+                'menu-orders', 'menu-customers', 'menu-finance', 
+                'menu-config', 'menu-employees', 'menu-messages'
+            ];
+            
+            allMenus.forEach(id => {
+                if (!allowedIds.includes(id)) {
+                    const el = document.getElementById(id);
+                    if(el) el.classList.add('hidden');
+                }
+            });
+        }
+
+        // 4. دالة التنقل
+        window.loadPage = (pageUrl, btnElement) => {
+            document.getElementById('content-frame').src = pageUrl;
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            if(btnElement) btnElement.classList.add('active');
+            
+            // في الموبايل: أغلق القائمة بعد الاختيار
+            if(window.innerWidth <= 768) {
+                toggleSidebar();
+            }
+        };
+
+        // 5. دالة فتح/إغلاق القائمة في الموبايل
+        window.toggleSidebar = () => {
+            document.getElementById('main-sidebar').classList.toggle('active');
+            document.querySelector('.sidebar-overlay').classList.toggle('active');
+        };
+
+        window.logout = () => {
+            if(confirm('هل تود تسجيل الخروج؟')) {
+                localStorage.removeItem('sf_admin_token');
+                localStorage.removeItem('sf_emp_role');
+                localStorage.removeItem('sf_emp_name');
+                localStorage.removeItem('sf_emp_id');
+                localStorage.removeItem('sf_emp_phone');
+                window.location.href = 'admin_login.html';
+            }
+        };
+    </script>
+</body>
+</html>

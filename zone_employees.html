@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الموظفين | Style Family</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Tajawal', sans-serif; background-color: #09090b; color: #f4f4f5; padding-bottom: 80px; }
+        :root { --rust: #c25d33; }
+
+        .glass-header { background: rgba(24, 24, 27, 0.95); border-bottom: 1px solid #27272a; position: sticky; top: 0; z-index: 50; padding: 15px; }
+        
+        .fab-btn {
+            position: fixed; bottom: 30px; left: 30px;
+            width: 60px; height: 60px; border-radius: 50%;
+            background: var(--rust); color: white;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 10px 20px rgba(194, 93, 51, 0.4);
+            font-size: 24px; cursor: pointer; transition: 0.3s; z-index: 100;
+        }
+        .fab-btn:active { transform: scale(0.9); }
+
+        /* تنسيق الجدول */
+        .emp-table-container { overflow-x: auto; background: #18181b; border: 1px solid #27272a; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+        .emp-table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: right; min-width: 800px; } /* min-width لضمان عدم انضغاط الجدول في الموبايل */
+        
+        .emp-table th { background: #27272a; color: #a1a1aa; font-size: 11px; padding: 15px; font-weight: 900; border-bottom: 2px solid #3f3f46; }
+        .emp-table td { padding: 12px 15px; border-bottom: 1px solid #27272a; font-size: 12px; color: #e4e4e7; vertical-align: middle; }
+        .emp-table tr:last-child td { border-bottom: none; }
+        .emp-table tr:hover { background: #27272a50; }
+
+        /* حالة الموظف المعطل */
+        .row-disabled { opacity: 0.5; background: #200505 !important; }
+        .row-disabled td { color: #888; }
+
+        /* الشارات */
+        .role-badge { font-size: 10px; padding: 3px 8px; border-radius: 6px; font-weight: bold; display: inline-block; margin-top: 4px; }
+        .role-admin { background: rgba(239, 68, 68, 0.1); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.2); }
+        .role-assistant { background: rgba(168, 85, 247, 0.1); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.2); }
+        .role-sales { background: rgba(59, 130, 246, 0.1); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.2); }
+        .role-accountant { background: rgba(16, 185, 129, 0.1); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.2); }
+        .role-store { background: rgba(245, 158, 11, 0.1); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.2); }
+        .role-driver { background: rgba(45, 212, 191, 0.1); color: #2dd4bf; border: 1px solid rgba(45, 212, 191, 0.2); }
+
+        /* أزرار الإجراءات الصغيرة */
+        .action-btn { width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; transition: 0.2s; margin-left: 4px; }
+        .btn-call { background: #1e3a8a; color: #60a5fa; }
+        .btn-wa { background: #064e3b; color: #34d399; }
+        .btn-reset { background: #431407; color: #fdba74; }
+        .btn-edit { background: #1f2937; color: #9ca3af; }
+        .btn-ban { background: #450a0a; color: #f87171; }
+        .btn-active { background: #064e3b; color: #34d399; } /* زر التفعيل */
+        .btn-delete { background: #000; color: #ef4444; border: 1px solid #7f1d1d; }
+
+        /* النوافذ */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(5px); }
+        .modal-overlay.active { display: flex !important; }
+        .modal-content { background: #18181b; border: 1px solid #27272a; width: 100%; max-width: 450px; border-radius: 20px; padding: 25px; }
+        .glass-input { background: #0c0c0e; border: 1px solid #27272a; color: white; padding: 12px; border-radius: 12px; width: 100%; outline: none; margin-bottom: 10px; font-size: 14px; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <header class="glass-header flex justify-between items-center">
+        <div>
+            <h1 class="font-black text-xl text-white">سجل الموظفين</h1>
+            <p class="text-xs text-zinc-500">إدارة الصلاحيات والبيانات</p>
+        </div>
+        <a href="zone_admin.html" class="text-zinc-500 hover:text-white text-sm font-bold"><i class="fas fa-arrow-left"></i> خروج</a>
+    </header>
+
+    <main class="p-4">
+        <div class="emp-table-container">
+            <table class="emp-table">
+                <thead>
+                    <tr>
+                        <th style="width: 25%;">الموظف والوظيفة</th>
+                        <th style="width: 15%;">رقم الهاتف</th>
+                        <th style="width: 15%;">تاريخ التعيين</th>
+                        <th style="width: 15%;">تواصل</th>
+                        <th style="width: 30%;">الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="employees-table-body">
+                    </tbody>
+            </table>
+            <div id="loading-msg" class="text-center p-8 text-zinc-600">
+                <i class="fas fa-spinner fa-spin text-2xl mb-2"></i>
+                <p>جاري تحميل البيانات...</p>
+            </div>
+        </div>
+    </main>
+
+    <button onclick="openModal()" class="fab-btn">
+        <i class="fas fa-plus"></i>
+    </button>
+
+    <div id="manage-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h3 id="modal-title" class="font-black text-white text-lg mb-4 text-center">إضافة موظف جديد</h3>
+            <form id="manage-employee-form">
+                <input type="hidden" id="edit-emp-id"> <label class="text-xs text-zinc-500 mb-1 block">الاسم الكامل</label>
+                <input type="text" id="emp-name" placeholder="مثلاً: علي محمد" class="glass-input" required>
+
+                <label class="text-xs text-zinc-500 mb-1 block">رابط الصورة (اختياري)</label>
+                <input type="url" id="emp-photo" placeholder="https://..." class="glass-input">
+
+                <label class="text-xs text-zinc-500 mb-1 block">رقم الهاتف (11 رقم، يبدأ بـ 07)</label>
+                <input type="tel" id="emp-phone" placeholder="07xxxxxxxxx" class="glass-input" maxlength="11" required>
+
+                <div id="default-pass-msg" class="bg-blue-900/20 border border-blue-900/50 p-2 rounded-lg mb-3">
+                    <p class="text-[10px] text-blue-300 text-center">
+                        <i class="fas fa-info-circle"></i> الرمز الافتراضي: <b>101010</b>
+                    </p>
+                </div>
+
+                <label class="text-xs text-zinc-500 mb-1 block">المسمى الوظيفي</label>
+                <select id="emp-role" class="glass-input">
+                    <option value="admin">🔴 مدير (Admin)</option>
+                    <option value="assistant">🟣 معاون مدير</option>
+                    <option value="sales">🔵 موظف مبيعات</option>
+                    <option value="accountant">🟢 موظف حسابات</option>
+                    <option value="store">🟠 أمين مخزن</option>
+                    <option value="driver">💠 مندوب توصيل</option>
+                </select>
+
+                <div class="grid grid-cols-2 gap-3 mt-4">
+                    <button type="submit" class="bg-[#c25d33] hover:bg-[#a04a25] text-white py-3 rounded-xl font-bold">حفظ</button>
+                    <button type="button" onclick="closeModal()" class="bg-zinc-800 text-zinc-400 py-3 rounded-xl font-bold">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, deleteDoc, updateDoc, doc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = { apiKey: "AIzaSyCyEE_ZhEy3nHCnsTbc_NTomf4mynaCNhk", authDomain: "style-family-store.firebaseapp.com", projectId: "style-family-store", storageBucket: "style-family-store.firebasestorage.app", messagingSenderId: "762312513255", appId: "1:762312513255:web:1097f9c2446a7fd1bdb442" };
+        const app = initializeApp(firebaseConfig); const db = getFirestore(app);
+
+        // --- عرض الموظفين في الجدول ---
+        const q = query(collection(db, "employees"), orderBy("createdAt", "desc"));
+        
+        onSnapshot(q, (snapshot) => {
+            const tbody = document.getElementById('employees-table-body');
+            document.getElementById('loading-msg').classList.add('hidden');
+            tbody.innerHTML = '';
+
+            if(snapshot.empty) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-10 text-zinc-500">لا يوجد موظفين حالياً</td></tr>`;
+                return;
+            }
+
+            snapshot.forEach(docSnap => {
+                const emp = docSnap.data();
+                const id = docSnap.id;
+                
+                // تحديد البيانات
+                let roleHtml = '', roleName = '';
+                switch(emp.role) {
+                    case 'admin': roleName = 'مدير'; roleHtml = 'role-admin'; break;
+                    case 'assistant': roleName = 'معاون مدير'; roleHtml = 'role-assistant'; break;
+                    case 'sales': roleName = 'موظف مبيعات'; roleHtml = 'role-sales'; break;
+                    case 'accountant': roleName = 'موظف حسابات'; roleHtml = 'role-accountant'; break;
+                    case 'store': roleName = 'أمين مخزن'; roleHtml = 'role-store'; break;
+                    case 'driver': roleName = 'مندوب توصيل'; roleHtml = 'role-driver'; break;
+                }
+
+                // الصورة
+                let avatar = `<div class="w-8 h-8 rounded-full bg-zinc-700 flex items-center justify-center text-[10px]"><i class="fas fa-user"></i></div>`;
+                if(emp.photoUrl) avatar = `<img src="${emp.photoUrl}" class="w-8 h-8 rounded-full object-cover border border-zinc-600">`;
+
+                // تاريخ التعيين
+                const date = emp.createdAt ? new Date(emp.createdAt.toDate()).toLocaleDateString('ar-IQ') : '---';
+
+                // حالة الحساب (معطل أم لا)
+                const isBanned = emp.isBanned === true;
+                const rowClass = isBanned ? 'row-disabled' : '';
+                const banBtnIcon = isBanned ? 'fa-check' : 'fa-ban';
+                const banBtnClass = isBanned ? 'btn-active' : 'btn-ban';
+                const banTitle = isBanned ? 'تفعيل الموظف' : 'تعطيل الموظف';
+
+                // زر الواتساب (تنظيف الرقم)
+                const waPhone = emp.phone ? emp.phone.replace('07', '9647') : '';
+
+                // JSON للزر تعديل (نخزن البيانات لتعبئة الفورم)
+                const empJson = JSON.stringify({id, ...emp}).replace(/"/g, '&quot;');
+
+                tbody.innerHTML += `
+                <tr class="${rowClass}">
+                    <td>
+                        <div class="flex items-center gap-3">
+                            ${avatar}
+                            <div>
+                                <div class="font-bold text-white text-xs">${emp.name}</div>
+                                <span class="role-badge ${roleHtml}">${roleName}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="font-mono text-zinc-300">${emp.phone}</td>
+                    <td class="text-zinc-400">${date}</td>
+                    <td>
+                        <div class="flex items-center">
+                            <a href="tel:${emp.phone}" class="action-btn btn-call" title="اتصال"><i class="fas fa-phone-alt text-xs"></i></a>
+                            <a href="https://wa.me/${waPhone}" target="_blank" class="action-btn btn-wa" title="واتساب"><i class="fab fa-whatsapp text-sm"></i></a>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="flex items-center justify-end">
+                            <button onclick="resetPassword('${id}', '${emp.name}')" class="action-btn btn-reset" title="تصفير الرمز"><i class="fas fa-key text-xs"></i></button>
+                            <button onclick="openEditModal(${empJson})" class="action-btn btn-edit" title="تعديل"><i class="fas fa-pen text-xs"></i></button>
+                            <button onclick="toggleBan('${id}', ${isBanned}, '${emp.name}')" class="action-btn ${banBtnClass}" title="${banTitle}"><i class="fas ${banBtnIcon} text-xs"></i></button>
+                            <button onclick="deleteEmployee('${id}', '${emp.name}')" class="action-btn btn-delete" title="حذف نهائي"><i class="fas fa-trash text-xs"></i></button>
+                        </div>
+                    </td>
+                </tr>
+                `;
+            });
+        });
+
+        // --- إضافة / تعديل موظف ---
+        document.getElementById('manage-employee-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const editId = document.getElementById('edit-emp-id').value;
+            const name = document.getElementById('emp-name').value;
+            const phone = document.getElementById('emp-phone').value;
+            const photoUrl = document.getElementById('emp-photo').value;
+            const role = document.getElementById('emp-role').value;
+
+            // التحقق من صحة الرقم
+            const phoneRegex = /^07\d{9}$/;
+            if (!phoneRegex.test(phone)) {
+                alert("⚠️ الرقم غير صحيح. يجب أن يكون 11 خانة ويبدأ بـ 07");
+                return;
+            }
+
+            try {
+                if (editId) {
+                    // وضع التعديل
+                    await updateDoc(doc(db, "employees", editId), {
+                        name: name,
+                        phone: phone,
+                        photoUrl: photoUrl,
+                        role: role
+                    });
+                    alert("✅ تم تعديل البيانات");
+                } else {
+                    // وضع الإضافة
+                    await addDoc(collection(db, "employees"), {
+                        name: name,
+                        phone: phone,
+                        photoUrl: photoUrl,
+                        role: role,
+                        password: "101010", // الرمز الافتراضي
+                        mustChangePassword: true,
+                        isBanned: false,
+                        createdAt: serverTimestamp()
+                    });
+                    // إضافة لقائمة السائقين إذا كان سائقاً
+                    if(role === 'driver') {
+                        await addDoc(collection(db, "drivers"), { name, phone, createdAt: serverTimestamp() });
+                    }
+                    alert(`✅ تم إنشاء الحساب للموظف: ${name}`);
+                }
+                closeModal();
+            } catch(error) {
+                alert("خطأ: " + error.message);
+            }
+        };
+
+        // --- الوظائف المساعدة (في النطاق العام) ---
+        
+        // 1. تصفير الرمز
+        window.resetPassword = async (id, name) => {
+            if(confirm(`هل تريد إعادة تعيين كلمة المرور للموظف "${name}" إلى 101010؟`)) {
+                await updateDoc(doc(db, "employees", id), {
+                    password: "101010",
+                    mustChangePassword: true
+                });
+                alert("✅ تم تصفير كلمة المرور.");
+            }
+        };
+
+        // 2. تجميد / تفعيل
+        window.toggleBan = async (id, currentStatus, name) => {
+            const action = currentStatus ? "تفعيل" : "تعطيل";
+            if(confirm(`هل أنت متأكد من ${action} حساب الموظف "${name}"؟`)) {
+                await updateDoc(doc(db, "employees", id), {
+                    isBanned: !currentStatus
+                });
+            }
+        };
+
+        // 3. حذف
+        window.deleteEmployee = async (id, name) => {
+            if(confirm(`⚠️ تحذير: هل أنت متأكد من حذف الموظف "${name}" نهائياً؟`)) {
+                await deleteDoc(doc(db, "employees", id));
+            }
+        };
+
+        // 4. فتح نافذة التعديل
+        window.openEditModal = (emp) => {
+            document.getElementById('modal-title').innerText = "تعديل بيانات موظف";
+            document.getElementById('edit-emp-id').value = emp.id;
+            document.getElementById('emp-name').value = emp.name;
+            document.getElementById('emp-phone').value = emp.phone;
+            document.getElementById('emp-photo').value = emp.photoUrl || '';
+            document.getElementById('emp-role').value = emp.role;
+            document.getElementById('default-pass-msg').classList.add('hidden'); // إخفاء رسالة الرمز الافتراضي
+            
+            document.getElementById('manage-modal').classList.add('active');
+        };
+
+        // 5. فتح نافذة الإضافة (جديد)
+        window.openModal = () => {
+            document.getElementById('manage-employee-form').reset();
+            document.getElementById('modal-title').innerText = "إضافة موظف جديد";
+            document.getElementById('edit-emp-id').value = ""; // تفريغ الـ ID
+            document.getElementById('default-pass-msg').classList.remove('hidden');
+            
+            document.getElementById('manage-modal').classList.add('active');
+        };
+
+        window.closeModal = () => document.getElementById('manage-modal').classList.remove('active');
+
+    </script>
+</body>
+</html>

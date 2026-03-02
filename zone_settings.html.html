@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>إعدادات المتجر | Zone 1</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Tajawal', sans-serif; background-color: #09090b; color: #f4f4f5; padding-bottom: 80px; }
+        .glass-card { background: #18181b; border: 1px solid #27272a; border-radius: 24px; padding: 20px; position: relative; }
+        input, select, textarea { background-color: #0c0c0e !important; border: 1px solid #27272a !important; color: white !important; padding: 12px; border-radius: 12px; width: 100%; outline: none; margin-bottom: 10px; transition: 0.3s; }
+        input:focus, select:focus, textarea:focus { border-color: #c25d33 !important; }
+        .readonly-input { background-color: #1a1a1c !important; color: #71717a !important; cursor: not-allowed; text-align: center; font-weight: bold; }
+        label { font-size: 11px; color: #a1a1aa; margin-bottom: 4px; display: block; font-weight: bold; }
+        .btn-rust { background-color: #c25d33; color: white; width: 100%; padding: 12px; border-radius: 12px; font-weight: bold; transition: 0.3s; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-rust:hover { background-color: #a04928; }
+        .btn-outline { border: 1px solid #3f3f46; color: #a1a1aa; width: 100%; padding: 12px; border-radius: 12px; font-weight: bold; transition: 0.3s; cursor: pointer; }
+        .hidden-mode { display: none !important; }
+        
+        /* تصميم الفروع */
+        .branch-item { background: #27272a; border-radius: 12px; padding: 10px; margin-bottom: 8px; border-right: 3px solid #c25d33; }
+        .branch-section { border-top: 1px dashed #3f3f46; padding-top: 15px; margin-top: 15px; display: none; }
+        .branch-section.active { display: block; animation: fadeIn 0.5s; }
+        
+        /* أيقونات التواصل */
+        .social-btn { width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; transition: 0.3s; background: #27272a; color: #a1a1aa; }
+        .social-btn.active:hover { transform: scale(1.1); }
+        .social-btn.fb.active { color: #3b5998; background: white; }
+        .social-btn.ig.active { color: #E1306C; background: white; }
+        .social-btn.tk.active { color: #000; background: white; }
+        .social-btn.web.active { color: #0ea5e9; background: white; } /* ستايل أيقونة الموقع */
+
+        /* تصميم السويتش */
+        .toggle-switch { position: relative; display: inline-block; width: 40px; height: 20px; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #27272a; transition: .4s; border-radius: 20px; }
+        .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 2px; bottom: 2px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: #c25d33; }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        /* شارات الحالة */
+        .system-status-badge { font-size: 10px; padding: 4px 8px; border-radius: 6px; font-weight: bold; display: inline-block; margin-top: 4px; }
+        .status-active { background: rgba(16, 185, 129, 0.1); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.2); }
+        .status-inactive { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="p-4 flex justify-center items-start min-h-screen">
+
+    <div class="w-full max-w-md space-y-6">
+        
+        <div class="text-center mb-8">
+            <h1 class="text-2xl font-black text-[#c25d33] uppercase italic">Zone 1: Settings</h1>
+            <p class="text-xs text-zinc-500">مركز التحكم بالنظام</p>
+        </div>
+
+        <div id="view-mode" class="glass-card hidden-mode text-center">
+            <div class="flex flex-col items-center mb-6">
+                <div class="w-28 h-28 rounded-full border-4 border-[#c25d33] bg-white p-2 mb-3 overflow-hidden shadow-2xl relative group">
+                    <img id="view-logo" src="https://via.placeholder.com/150" class="w-full h-full object-contain">
+                </div>
+                <h2 id="view-name" class="text-xl font-black text-white"></h2>
+                <div id="view-stock-status" class="system-status-badge status-inactive">نظام المخزون: غير مفعل</div>
+                <a id="view-domain-link" href="#" target="_blank" class="hidden mt-2 text-[10px] text-sky-400 hover:underline flex items-center justify-center gap-1">
+                    <i class="fas fa-globe"></i> <span id="view-domain-text"></span>
+                </a>
+            </div>
+            
+            <hr class="border-zinc-800 my-4">
+            
+            <div id="view-notification-box" class="bg-zinc-900 border border-zinc-800 p-3 rounded-xl mb-6 text-right hidden">
+                <h3 class="text-[10px] text-zinc-500 font-bold mb-1 uppercase">شريط الإشعارات (نشط الآن)</h3>
+                <p id="view-notification-text" class="text-xs text-white font-bold"></p>
+            </div>
+
+            <div class="text-right mb-6">
+                <h3 class="text-xs font-bold text-zinc-500 mb-3 uppercase tracking-wider">فروع الشركة</h3>
+                <div id="view-branches-list" class="space-y-2 text-sm"></div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-3 mb-6">
+                <div class="bg-black/30 p-3 rounded-xl"><i class="fab fa-whatsapp text-green-500 text-lg mb-1 block"></i><span id="view-phone" class="text-xs font-bold font-mono"></span></div>
+                <div class="bg-black/30 p-3 rounded-xl overflow-hidden"><i class="fas fa-envelope text-yellow-500 text-lg mb-1 block"></i><span id="view-email" class="text-[10px] font-bold truncate block"></span></div>
+            </div>
+            
+            <div class="flex justify-center gap-4 mb-6" id="view-socials">
+                <a id="btn-fb" target="_blank" class="social-btn fb"><i class="fab fa-facebook-f"></i></a>
+                <a id="btn-ig" target="_blank" class="social-btn ig"><i class="fab fa-instagram"></i></a>
+                <a id="btn-tk" target="_blank" class="social-btn tk"><i class="fab fa-tiktok"></i></a>
+            </div>
+            
+            <button onclick="switchMode('edit')" class="btn-rust w-full"><i class="fas fa-pen"></i> تعديل الإعدادات</button>
+        </div>
+
+        <div id="edit-mode" class="glass-card hidden-mode">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-white font-bold">تعديل البيانات</h3>
+                <button onclick="switchMode('view')" class="text-zinc-500 hover:text-white text-sm"><i class="fas fa-times"></i> إلغاء</button>
+            </div>
+
+            <form id="settings-form">
+                <div class="flex gap-4 items-center mb-4">
+                    <div class="w-1/3 text-center">
+                        <div class="h-24 w-24 bg-white rounded-full p-1 mx-auto mb-2 overflow-hidden border-2 border-[#c25d33]">
+                            <img id="preview-logo" src="https://via.placeholder.com/150" class="w-full h-full object-contain">
+                        </div>
+                    </div>
+                    <div class="w-2/3">
+                        <label>رابط الشعار (URL)</label>
+                        <input type="url" id="store-logo" placeholder="https://..." oninput="document.getElementById('preview-logo').src = this.value" required>
+                    </div>
+                </div>
+                <div><label>اسم المتجر</label><input type="text" id="store-name" required></div>
+                
+                <div><label>الموقع الرسمي (Domain)</label><input type="url" id="store-domain" placeholder="https://www.example.com"></div>
+
+                <hr class="border-zinc-800 my-6">
+
+                <div class="bg-black/40 p-4 rounded-xl border border-zinc-800 mb-6">
+                    <h3 class="text-[#c25d33] font-bold text-sm mb-4"><i class="fas fa-sliders-h"></i> التحكم بالنظام</h3>
+                    
+                    <div class="mb-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="text-white mb-0">شريط الإشعارات العلوي</label>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="notification-active">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <input type="text" id="notification-text" placeholder="اكتب نص الإشعار هنا...">
+                    </div>
+
+                    <hr class="border-zinc-700/50 my-3">
+
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <label class="text-white mb-0">تفعيل نظام جرد المخزون</label>
+                            <p class="text-[9px] text-zinc-500 mt-1">عند التفعيل: سيمنع التطبيق البيع إذا نفذت الكمية</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="stock-active">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="bg-black/20 p-4 rounded-xl border border-zinc-800 mt-4">
+                    <h3 class="text-[#c25d33] font-bold text-sm mb-3">العناوين</h3>
+                    <div id="branch-1">
+                        <label class="text-white">الفرع الرئيسي</label>
+                        <div class="flex gap-2 mb-1">
+                            <div class="w-1/3"><input type="text" value="العراق" class="readonly-input" readonly></div>
+                            <div class="w-2/3">
+                                <select id="gov-1" required>
+                                    <option value="">المحافظة...</option>
+                                    <option value="بغداد">بغداد</option><option value="البصرة">البصرة</option><option value="أربيل">أربيل</option><option value="النجف">النجف</option><option value="كربلاء">كربلاء</option><option value="نينوى">نينوى</option><option value="بابل">بابل</option><option value="القادسية">القادسية</option><option value="ذي قار">ذي قار</option><option value="المثنى">المثنى</option><option value="ميسان">ميسان</option><option value="واسط">واسط</option><option value="صلاح الدين">صلاح الدين</option><option value="الأنبار">الأنبار</option><option value="ديالى">ديالى</option><option value="كركوك">كركوك</option><option value="السليمانية">السليمانية</option><option value="دهوك">دهوك</option>
+                                </select>
+                            </div>
+                        </div>
+                        <input type="text" id="area-1" placeholder="المنطقة">
+                    </div>
+                    <div class="mt-2"><label class="flex items-center gap-2 cursor-pointer text-[#c25d33] font-bold text-xs"><input type="checkbox" id="check-branch-2" class="w-4 h-4 accent-[#c25d33]" onchange="toggleBranch(2)"> + فرع ثاني</label></div>
+                    <div id="branch-2-container" class="branch-section">
+                        <div class="flex gap-2 mb-1"><div class="w-1/3"><input type="text" value="العراق" class="readonly-input" readonly></div><div class="w-2/3"><select id="gov-2"><option value="">المحافظة...</option><option value="بغداد">بغداد</option><option value="البصرة">البصرة</option><option value="أربيل">أربيل</option><option value="النجف">النجف</option><option value="كربلاء">كربلاء</option><option value="نينوى">نينوى</option><option value="بابل">بابل</option><option value="القادسية">القادسية</option><option value="ذي قار">ذي قار</option><option value="المثنى">المثنى</option><option value="ميسان">ميسان</option><option value="واسط">واسط</option><option value="صلاح الدين">صلاح الدين</option><option value="الأنبار">الأنبار</option><option value="ديالى">ديالى</option><option value="كركوك">كركوك</option><option value="السليمانية">السليمانية</option><option value="دهوك">دهوك</option></select></div></div><input type="text" id="area-2" placeholder="المنطقة">
+                        <div class="mt-2"><label class="flex items-center gap-2 cursor-pointer text-[#c25d33] font-bold text-xs"><input type="checkbox" id="check-branch-3" class="w-4 h-4 accent-[#c25d33]" onchange="toggleBranch(3)"> + فرع ثالث</label></div>
+                    </div>
+                    <div id="branch-3-container" class="branch-section"><div class="flex gap-2 mb-1"><div class="w-1/3"><input type="text" value="العراق" class="readonly-input" readonly></div><div class="w-2/3"><select id="gov-3"><option value="">المحافظة...</option><option value="بغداد">بغداد</option><option value="البصرة">البصرة</option><option value="أربيل">أربيل</option><option value="النجف">النجف</option><option value="كربلاء">كربلاء</option><option value="نينوى">نينوى</option><option value="بابل">بابل</option><option value="القادسية">القادسية</option><option value="ذي قار">ذي قار</option><option value="المثنى">المثنى</option><option value="ميسان">ميسان</option><option value="واسط">واسط</option><option value="صلاح الدين">صلاح الدين</option><option value="الأنبار">الأنبار</option><option value="ديالى">ديالى</option><option value="كركوك">كركوك</option><option value="السليمانية">السليمانية</option><option value="دهوك">دهوك</option></select></div></div><input type="text" id="area-3" placeholder="المنطقة"></div>
+                </div>
+
+                <hr class="border-zinc-800 my-4">
+                
+                <div class="space-y-2">
+                    <input type="tel" id="store-phone" placeholder="رقم الهاتف">
+                    <input type="email" id="store-email" placeholder="البريد الإلكتروني">
+                    <input type="url" id="link-facebook" placeholder="Facebook Link">
+                    <input type="url" id="link-instagram" placeholder="Instagram Link">
+                    <input type="url" id="link-tiktok" placeholder="TikTok Link">
+                </div>
+
+                <div class="flex gap-2 mt-6">
+                    <button type="button" onclick="switchMode('view')" class="btn-outline">إلغاء</button>
+                    <button type="submit" class="btn-rust">حفظ التغييرات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyCyEE_ZhEy3nHCnsTbc_NTomf4mynaCNhk",
+          authDomain: "style-family-store.firebaseapp.com",
+          projectId: "style-family-store",
+          storageBucket: "style-family-store.firebasestorage.app",
+          messagingSenderId: "762312513255",
+          appId: "1:762312513255:web:1097f9c2446a7fd1bdb442"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        window.switchMode = (mode) => {
+            if(mode === 'view') {
+                document.getElementById('view-mode').classList.remove('hidden-mode');
+                document.getElementById('edit-mode').classList.add('hidden-mode');
+            } else {
+                document.getElementById('view-mode').classList.add('hidden-mode');
+                document.getElementById('edit-mode').classList.remove('hidden-mode');
+            }
+        };
+
+        window.toggleBranch = (num) => {
+            const checkbox = document.getElementById(`check-branch-${num}`);
+            const container = document.getElementById(`branch-${num}-container`);
+            if(checkbox.checked) { container.classList.add('active'); } else { container.classList.remove('active'); 
+                if(num === 2) { document.getElementById('check-branch-3').checked = false; document.getElementById('branch-3-container').classList.remove('active'); }
+            }
+        };
+
+        async function loadSettings() {
+            try {
+                const docSnap = await getDoc(doc(db, "settings", "general"));
+                if (docSnap.exists()) {
+                    const d = docSnap.data();
+                    
+                    document.getElementById('view-logo').src = d.logoUrl || 'https://via.placeholder.com/150';
+                    document.getElementById('view-name').innerText = d.storeName || 'اسم المتجر';
+                    document.getElementById('view-phone').innerText = d.phone || '-';
+                    document.getElementById('view-email').innerText = d.email || '-';
+
+                    // عرض الدومين
+                    const domainLink = document.getElementById('view-domain-link');
+                    if(d.domain) {
+                        domainLink.href = d.domain;
+                        document.getElementById('view-domain-text').innerText = d.domain.replace(/^https?:\/\//, '');
+                        domainLink.classList.remove('hidden');
+                    } else {
+                        domainLink.classList.add('hidden');
+                    }
+                    
+                    const stockBadge = document.getElementById('view-stock-status');
+                    if(d.stockActive) {
+                        stockBadge.innerText = 'نظام المخزون: مفعل';
+                        stockBadge.className = 'system-status-badge status-active';
+                    } else {
+                        stockBadge.innerText = 'نظام المخزون: غير مفعل';
+                        stockBadge.className = 'system-status-badge status-inactive';
+                    }
+
+                    const notifBox = document.getElementById('view-notification-box');
+                    if(d.notificationActive) {
+                        notifBox.classList.remove('hidden');
+                        document.getElementById('view-notification-text').innerText = d.notificationText || 'لا يوجد نص';
+                    } else {
+                        notifBox.classList.add('hidden');
+                    }
+
+                    let branchesHTML = `<div class="branch-item"><div class="font-bold text-white">${d.addr1_gov || 'العراق'}</div><div class="text-zinc-500 text-[10px]">${d.addr1_area || ''}</div></div>`;
+                    if(d.addr2_gov) branchesHTML += `<div class="branch-item"><div class="font-bold text-white">${d.addr2_gov}</div><div class="text-zinc-500 text-[10px]">${d.addr2_area}</div></div>`;
+                    if(d.addr3_gov) branchesHTML += `<div class="branch-item"><div class="font-bold text-white">${d.addr3_gov}</div><div class="text-zinc-500 text-[10px]">${d.addr3_area}</div></div>`;
+                    document.getElementById('view-branches-list').innerHTML = branchesHTML;
+
+                    document.getElementById('store-name').value = d.storeName || '';
+                    document.getElementById('store-logo').value = d.logoUrl || '';
+                    document.getElementById('preview-logo').src = d.logoUrl || 'https://via.placeholder.com/150';
+                    document.getElementById('store-domain').value = d.domain || ''; // تعبئة حقل الدومين
+
+                    document.getElementById('notification-active').checked = d.notificationActive || false;
+                    document.getElementById('notification-text').value = d.notificationText || '';
+                    document.getElementById('stock-active').checked = d.stockActive || false;
+
+                    document.getElementById('gov-1').value = d.addr1_gov || '';
+                    document.getElementById('area-1').value = d.addr1_area || '';
+                    if(d.addr2_gov) { document.getElementById('check-branch-2').checked = true; toggleBranch(2); document.getElementById('gov-2').value = d.addr2_gov; document.getElementById('area-2').value = d.addr2_area; }
+                    if(d.addr3_gov) { document.getElementById('check-branch-3').checked = true; toggleBranch(3); document.getElementById('gov-3').value = d.addr3_gov; document.getElementById('area-3').value = d.addr3_area; }
+                    
+                    document.getElementById('store-phone').value = d.phone || '';
+                    document.getElementById('store-email').value = d.email || '';
+                    document.getElementById('link-facebook').value = d.facebook || '';
+                    document.getElementById('link-instagram').value = d.instagram || '';
+                    document.getElementById('link-tiktok').value = d.tiktok || '';
+
+                    switchMode('view');
+                } else { switchMode('edit'); }
+            } catch (error) { console.error(error); switchMode('edit'); }
+        }
+
+        document.getElementById('settings-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.innerText = 'جاري الحفظ...'; btn.disabled = true;
+
+            try {
+                let data = {
+                    storeName: document.getElementById('store-name').value,
+                    logoUrl: document.getElementById('store-logo').value,
+                    domain: document.getElementById('store-domain').value, // حفظ الدومين
+                    
+                    notificationActive: document.getElementById('notification-active').checked,
+                    notificationText: document.getElementById('notification-text').value,
+                    stockActive: document.getElementById('stock-active').checked,
+
+                    phone: document.getElementById('store-phone').value,
+                    email: document.getElementById('store-email').value,
+                    facebook: document.getElementById('link-facebook').value,
+                    instagram: document.getElementById('link-instagram').value,
+                    tiktok: document.getElementById('link-tiktok').value,
+                    updatedAt: serverTimestamp(),
+                    addr1_gov: document.getElementById('gov-1').value,
+                    addr1_area: document.getElementById('area-1').value
+                };
+
+                if(document.getElementById('check-branch-2').checked) { data.addr2_gov = document.getElementById('gov-2').value; data.addr2_area = document.getElementById('area-2').value; } else { data.addr2_gov = ""; data.addr2_area = ""; }
+                if(document.getElementById('check-branch-3').checked && document.getElementById('check-branch-2').checked) { data.addr3_gov = document.getElementById('gov-3').value; data.addr3_area = document.getElementById('area-3').value; } else { data.addr3_gov = ""; data.addr3_area = ""; }
+
+                await setDoc(doc(db, "settings", "general"), data, { merge: true });
+                alert("✅ تم تحديث الإعدادات بنجاح!");
+                await loadSettings();
+            } catch (error) { alert("خطأ: " + error.message); }
+            btn.innerText = 'حفظ التغييرات'; btn.disabled = false;
+        };
+
+        loadSettings();
+    </script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دخول الموظفين | Style Family</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body { font-family: 'Tajawal', sans-serif; background-color: #000; color: #f4f4f5; display: flex; align-items: center; justify-content: center; min-height: 100vh; background-image: radial-gradient(circle at center, #18181b 0%, #000 100%); }
+        .login-card { background: #18181b; border: 1px solid #27272a; width: 100%; max-width: 400px; padding: 40px 30px; border-radius: 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); text-align: center; }
+        .glass-input { background: #09090b; border: 1px solid #27272a; color: white; padding: 15px; border-radius: 15px; width: 100%; outline: none; margin-bottom: 15px; font-size: 14px; transition: 0.3s; text-align: center; }
+        .glass-input:focus { border-color: #c25d33; box-shadow: 0 0 0 2px rgba(194, 93, 51, 0.2); }
+        .btn-login { background: linear-gradient(135deg, #c25d33, #a04a25); color: white; width: 100%; padding: 15px; border-radius: 15px; font-weight: 900; font-size: 16px; margin-top: 10px; transition: 0.3s; }
+        .btn-login:hover { transform: scale(1.02); box-shadow: 0 10px 20px rgba(194, 93, 51, 0.3); }
+        .logo-area { width: 80px; height: 80px; background: #27272a; border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 30px; color: #c25d33; border: 2px solid #3f3f46; }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <div class="logo-area"><i class="fas fa-user-shield"></i></div>
+        <h2 class="text-2xl font-black text-white mb-1">بوابة الموظفين</h2>
+        <p class="text-zinc-500 text-xs mb-8">سجّل الدخول للوصول إلى لوحة التحكم</p>
+        
+        <form onsubmit="handleLogin(event)">
+            <input type="tel" id="emp-phone" placeholder="رقم الهاتف (07xxxxxxxxx)" class="glass-input" dir="ltr" required>
+            <input type="password" id="emp-pass" placeholder="الرمز السري" class="glass-input" dir="ltr" required>
+            
+            <div class="text-right mb-4 px-2">
+                <a href="#" onclick="forgotPassword()" class="text-[10px] text-zinc-500 hover:text-[#c25d33] transition">نسيت الرمز السري؟</a>
+            </div>
+
+            <button type="submit" id="login-btn" class="btn-login">تسجيل الدخول <i class="fas fa-arrow-left mr-2"></i></button>
+        </form>
+        
+        <p class="mt-6 text-[10px] text-zinc-600">نظام Style Family للإدارة المتكاملة v2.0</p>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, query, where, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = { apiKey: "AIzaSyCyEE_ZhEy3nHCnsTbc_NTomf4mynaCNhk", authDomain: "style-family-store.firebaseapp.com", projectId: "style-family-store", storageBucket: "style-family-store.firebasestorage.app", messagingSenderId: "762312513255", appId: "1:762312513255:web:1097f9c2446a7fd1bdb442" };
+        const app = initializeApp(firebaseConfig); const db = getFirestore(app);
+
+        // تسجيل الدخول العادي
+        window.handleLogin = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('login-btn');
+            const phone = document.getElementById('emp-phone').value.trim();
+            const pass = document.getElementById('emp-pass').value.trim();
+
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري التحقق...';
+            btn.style.opacity = '0.7';
+
+            try {
+                const q = query(collection(db, "employees"), where("phone", "==", phone));
+                const querySnapshot = await getDocs(q);
+
+                if (querySnapshot.empty) throw new Error("رقم الهاتف غير مسجل في النظام");
+
+                let employee = null;
+                querySnapshot.forEach((doc) => { employee = { id: doc.id, ...doc.data() }; });
+
+                if (employee.password !== pass) throw new Error("الرمز السري غير صحيح");
+                if (employee.isBanned) throw new Error("⛔ تم تعطيل هذا الحساب من قبل الإدارة");
+
+                localStorage.setItem('sf_admin_token', 'true');
+                localStorage.setItem('sf_emp_name', employee.name);
+                localStorage.setItem('sf_emp_role', employee.role);
+                localStorage.setItem('sf_emp_id', employee.id);
+                localStorage.setItem('sf_emp_phone', employee.phone); // حفظنا الرقم لنستخدمه في الرسائل
+
+                Swal.fire({
+                    icon: 'success', title: 'تم الدخول بنجاح', 
+                    background: '#18181b', color: '#fff',
+                    timer: 1000, showConfirmButton: false
+                }).then(() => {
+                    window.location.href = 'admin_dashboard.html';
+                });
+
+            } catch (error) {
+                Swal.fire({ icon: 'error', title: 'فشل الدخول', text: error.message, background: '#18181b', color: '#fff' });
+                btn.innerHTML = 'تسجيل الدخول <i class="fas fa-arrow-left mr-2"></i>';
+                btn.style.opacity = '1';
+            }
+        };
+
+        // دالة نسيت الرمز السري
+        window.forgotPassword = async () => {
+            const { value: phone } = await Swal.fire({
+                title: 'استعادة الحساب',
+                text: 'أدخل رقم هاتفك لنرسل طلباً للإدارة لتصفير الرمز',
+                input: 'tel',
+                inputPlaceholder: 'رقم الهاتف (07xxxxxxxxx)',
+                background: '#18181b', color: '#fff',
+                confirmButtonColor: '#c25d33',
+                confirmButtonText: 'إرسال الطلب',
+                showCancelButton: true,
+                cancelButtonText: 'إلغاء'
+            });
+
+            if (phone) {
+                try {
+                    // 1. التأكد أن الرقم موجود
+                    const q = query(collection(db, "employees"), where("phone", "==", phone));
+                    const snap = await getDocs(q);
+                    
+                    if(snap.empty) {
+                        return Swal.fire({ icon: 'error', title: 'خطأ', text: 'هذا الرقم غير مسجل كموظف!', background: '#18181b', color: '#fff' });
+                    }
+
+                    const empData = snap.docs[0].data();
+
+                    // 2. إرسال رسالة للنظام
+                    await addDoc(collection(db, "admin_messages"), {
+                        type: 'reset_pass',
+                        sender_name: empData.name,
+                        sender_phone: phone,
+                        content: 'يرجى تصفير الرمز السري الخاص بي، لقد نسيته.',
+                        status: 'new',
+                        createdAt: serverTimestamp()
+                    });
+
+                    Swal.fire({ icon: 'success', title: 'تم الإرسال', text: 'سيصل الطلب للإدارة فوراً.', background: '#18181b', color: '#fff' });
+
+                } catch(e) {
+                    Swal.fire({ icon: 'error', title: 'خطأ', text: 'حدثت مشكلة في الاتصال', background: '#18181b', color: '#fff' });
+                }
+            }
+        };
+    </script>
+</body>
+</html>

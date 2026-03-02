@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الرسائل والتنبيهات | Style Family</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body { font-family: 'Tajawal', sans-serif; background-color: #09090b; color: #f4f4f5; padding-bottom: 80px; }
+        :root { --rust: #c25d33; }
+        
+        .msg-card { background: #18181b; border: 1px solid #27272a; border-radius: 16px; padding: 15px; margin-bottom: 10px; position: relative; transition: 0.2s; }
+        .msg-card:hover { border-color: #3f3f46; background: #202023; }
+        .msg-card.urgent { border-right: 4px solid #ef4444; } 
+        
+        .tab-btn { padding: 10px 20px; border-radius: 12px; font-size: 12px; font-weight: bold; color: #71717a; cursor: pointer; transition: 0.3s; background: #18181b; border: 1px solid #27272a; }
+        .tab-btn.active { background: var(--rust); color: white; border-color: var(--rust); }
+        
+        .hidden { display: none !important; }
+        .glass-input { background: #0c0c0e; border: 1px solid #27272a; color: white; padding: 12px; border-radius: 12px; width: 100%; outline: none; margin-bottom: 10px; font-size: 13px; }
+    </style>
+</head>
+<body>
+
+    <div class="sticky top-0 bg-[#09090b]/95 backdrop-blur z-50 p-4 border-b border-zinc-800">
+        <h1 class="text-xl font-black text-white mb-4">الرسائل والتنبيهات 🔔</h1>
+        
+        <div class="flex gap-2 overflow-x-auto scrollbar-hide">
+            <div id="tab-inbox" onclick="switchTab('inbox')" class="tab-btn active">الوارد <span id="count-inbox" class="bg-red-500 text-white px-1.5 rounded-full text-[9px] hidden">0</span></div>
+            <div id="tab-requests" onclick="switchTab('requests')" class="tab-btn hidden">طلبات التصفير 🔑 <span id="count-req" class="bg-red-500 text-white px-1.5 rounded-full text-[9px] hidden">0</span></div>
+            <div id="tab-compose" onclick="switchTab('compose')" class="tab-btn">رسالة جديدة ✍️</div>
+        </div>
+    </div>
+
+    <main class="p-4">
+        <div id="view-inbox" class="view-section">
+            <div id="inbox-container" class="space-y-2">
+                <p class="text-center text-zinc-600 text-xs py-10">جاري التحميل...</p>
+            </div>
+        </div>
+
+        <div id="view-requests" class="view-section hidden">
+            <div class="bg-yellow-500/10 border border-yellow-500/20 p-3 rounded-xl mb-4 text-[10px] text-yellow-500 flex items-center gap-2">
+                <i class="fas fa-info-circle"></i>
+                عند الموافقة، سيتم تغيير رمز الموظف تلقائياً إلى 123456
+            </div>
+            <div id="requests-container" class="space-y-2"></div>
+        </div>
+
+        <div id="view-compose" class="view-section hidden">
+            <div class="bg-[#18181b] border border-zinc-800 p-5 rounded-2xl">
+                <label class="text-[11px] text-zinc-500 font-bold mb-2 block">إلى:</label>
+                <select id="msg-receiver" class="glass-input">
+                    <option value="ADMIN">الإدارة (المدير العام)</option>
+                    </select>
+
+                <label class="text-[11px] text-zinc-500 font-bold mb-2 block">الرسالة:</label>
+                <textarea id="msg-content" rows="4" class="glass-input" placeholder="اكتب رسالتك هنا..."></textarea>
+
+                <button onclick="sendMessage()" id="send-btn" class="w-full bg-[#c25d33] text-white py-3 rounded-xl font-bold mt-2">إرسال <i class="fas fa-paper-plane mr-1"></i></button>
+            </div>
+        </div>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, onSnapshot, query, where, orderBy, addDoc, updateDoc, doc, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = { apiKey: "AIzaSyCyEE_ZhEy3nHCnsTbc_NTomf4mynaCNhk", authDomain: "style-family-store.firebaseapp.com", projectId: "style-family-store", storageBucket: "style-family-store.firebasestorage.app", messagingSenderId: "762312513255", appId: "1:762312513255:web:1097f9c2446a7fd1bdb442" };
+        const app = initializeApp(firebaseConfig); const db = getFirestore(app);
+
+        const myRole = localStorage.getItem('sf_emp_role');
+        const myName = localStorage.getItem('sf_emp_name');
+        const myPhone = localStorage.getItem('sf_emp_phone');
+        const isAdmin = (myRole === 'admin' || myRole === 'assistant');
+
+        async function init() {
+            if(isAdmin) {
+                document.getElementById('tab-requests').classList.remove('hidden');
+                loadEmployeesForAdmin(); 
+            }
+            loadMessages();
+        }
+
+        // تحميل الرسائل
+        function loadMessages() {
+            const q = query(collection(db, "admin_messages"), orderBy("createdAt", "desc"));
+            
+            onSnapshot(q, (snap) => {
+                const inboxDiv = document.getElementById('inbox-container');
+                const reqDiv = document.getElementById('requests-container');
+                
+                inboxDiv.innerHTML = '';
+                reqDiv.innerHTML = '';
+
+                let reqCount = 0;
+
+                snap.forEach(d => {
+                    const msg = { id: d.id, ...d.data() };
+                    
+                    // 1. طلبات التصفير
+                    if (msg.type === 'reset_pass') {
+                        if (isAdmin && msg.status === 'new') {
+                            reqCount++;
+                            reqDiv.innerHTML += `
+                            <div class="msg-card urgent">
+                                <div class="flex justify-between items-start">
+                                    <div><h3 class="font-bold text-white text-sm">${msg.sender_name}</h3><p class="text-[10px] text-zinc-500">${msg.sender_phone}</p></div>
+                                    <span class="bg-red-500/10 text-red-500 text-[9px] px-2 py-1 rounded">نسيان رمز</span>
+                                </div>
+                                <button onclick="resetPassword('${msg.id}', '${msg.sender_phone}')" class="w-full bg-zinc-800 border border-zinc-700 hover:bg-red-500 hover:text-white transition text-zinc-300 py-2 rounded-lg text-xs font-bold mt-2">تصفير الرمز إلى 123456</button>
+                            </div>`;
+                        }
+                    } 
+                    // 2. الرسائل العادية
+                    else {
+                        let show = false;
+                        if (isAdmin) {
+                            if (msg.receiver_id === 'ADMIN' || msg.sender_phone === myPhone) show = true;
+                        } else {
+                            if (msg.sender_phone === myPhone || msg.receiver_phone === myPhone) show = true;
+                        }
+
+                        if (show) {
+                            const isMe = msg.sender_phone === myPhone;
+                            const isBroadcast = msg.isBroadcast === true; // هل هي رسالة جماعية؟
+                            
+                            let broadcastBadge = isBroadcast ? '<span class="text-[8px] bg-purple-500/20 text-purple-400 px-1 rounded ml-1">رسالة عامة</span>' : '';
+
+                            inboxDiv.innerHTML += `
+                            <div class="msg-card" style="border-right: 3px solid ${isMe ? '#3b82f6' : '#10b981'}">
+                                <div class="flex justify-between mb-1">
+                                    <div class="flex items-center">
+                                        <span class="text-[10px] font-bold ${isMe ? 'text-blue-500' : 'text-emerald-500'}">${isMe ? 'أنت' : msg.sender_name}</span>
+                                        ${broadcastBadge}
+                                    </div>
+                                    <span class="text-[9px] text-zinc-600">${msg.createdAt ? new Date(msg.createdAt.seconds*1000).toLocaleDateString('ar-IQ') : 'الان'}</span>
+                                </div>
+                                <p class="text-zinc-300 text-xs">${msg.content}</p>
+                            </div>`;
+                        }
+                    }
+                });
+
+                if(reqCount > 0) {
+                    document.getElementById('count-req').innerText = reqCount;
+                    document.getElementById('count-req').classList.remove('hidden');
+                } else { document.getElementById('count-req').classList.add('hidden'); }
+
+                if(inboxDiv.innerHTML === '') inboxDiv.innerHTML = '<p class="text-center text-zinc-600 text-xs py-10 opacity-50">لا توجد رسائل</p>';
+                if(reqDiv.innerHTML === '' && isAdmin) reqDiv.innerHTML = '<p class="text-center text-zinc-600 text-xs py-10 opacity-50">لا توجد طلبات جديدة</p>';
+            });
+        }
+
+        window.resetPassword = async (msgId, empPhone) => {
+            if(!confirm(`هل أنت متأكد من تصفير الرمز للموظف صاحب الرقم ${empPhone}؟`)) return;
+            try {
+                const q = query(collection(db, "employees"), where("phone", "==", empPhone));
+                const snap = await getDocs(q);
+                if(snap.empty) return Swal.fire('خطأ', 'الموظف غير موجود', 'error');
+                const empDocId = snap.docs[0].id;
+                await updateDoc(doc(db, "employees", empDocId), { password: "123456" });
+                await updateDoc(doc(db, "admin_messages", msgId), { status: 'resolved' });
+                Swal.fire({ icon: 'success', title: 'تم التصفير!', text: 'الرمز الجديد هو: 123456', background: '#18181b', color: '#fff' });
+            } catch(e) { console.error(e); alert('حدث خطأ'); }
+        };
+
+        // دالة الإرسال المعدلة (تدعم الإرسال للجميع)
+        window.sendMessage = async () => {
+            const receiverVal = document.getElementById('msg-receiver').value;
+            const content = document.getElementById('msg-content').value;
+            const btn = document.getElementById('send-btn');
+
+            if(!content) return alert('اكتب شيئاً!');
+
+            btn.disabled = true;
+            btn.innerText = 'جاري الإرسال...';
+
+            try {
+                // حالة 1: الإرسال للجميع (ALL)
+                if (receiverVal === 'ALL') {
+                    // جلب كل الموظفين
+                    const snap = await getDocs(collection(db, "employees"));
+                    let count = 0;
+                    
+                    // إرسال رسالة لكل موظف (حلقة تكرار)
+                    const promises = [];
+                    snap.forEach(doc => {
+                        const emp = doc.data();
+                        // لا ترسل لنفسك
+                        if (emp.phone !== myPhone) {
+                            const promise = addDoc(collection(db, "admin_messages"), {
+                                type: 'instruction',
+                                content: content,
+                                sender_name: myName,
+                                sender_phone: myPhone,
+                                receiver_id: 'EMPLOYEE',
+                                receiver_phone: emp.phone,
+                                status: 'new',
+                                isBroadcast: true, // علامة أنها رسالة جماعية
+                                createdAt: serverTimestamp()
+                            });
+                            promises.push(promise);
+                            count++;
+                        }
+                    });
+                    
+                    await Promise.all(promises);
+                    
+                    // إضافة نسخة للمرسل (أنا) لكي أراها في الوارد عندي
+                     await addDoc(collection(db, "admin_messages"), {
+                        type: 'instruction',
+                        content: content,
+                        sender_name: myName,
+                        sender_phone: myPhone,
+                        receiver_id: 'ADMIN', // لكي تظهر عندي
+                        receiver_phone: 'ADMIN',
+                        status: 'read',
+                        isBroadcast: true,
+                        createdAt: serverTimestamp()
+                    });
+
+                    Swal.fire({ icon: 'success', title: 'تم الإرسال للجميع', text: `تم إرسال الرسالة لـ ${count} موظف`, background: '#18181b', color: '#fff' });
+                
+                } 
+                // حالة 2: الإرسال لشخص واحد أو للإدارة
+                else {
+                    let receiverName = 'الإدارة';
+                    let receiverPhone = 'ADMIN';
+
+                    if (receiverVal !== 'ADMIN') {
+                        receiverPhone = receiverVal;
+                    }
+
+                    await addDoc(collection(db, "admin_messages"), {
+                        type: 'inquiry',
+                        content: content,
+                        sender_name: myName,
+                        sender_phone: myPhone,
+                        receiver_id: receiverPhone === 'ADMIN' ? 'ADMIN' : 'EMPLOYEE',
+                        receiver_phone: receiverPhone,
+                        status: 'new',
+                        createdAt: serverTimestamp()
+                    });
+
+                    const Toast = Swal.mixin({toast: true, position: 'top-end', showConfirmButton: false, timer: 2000, background: '#18181b', color: '#fff'});
+                    Toast.fire({ icon: 'success', title: 'تم الإرسال' });
+                }
+
+                document.getElementById('msg-content').value = '';
+                switchTab('inbox');
+
+            } catch(e) { 
+                console.error(e);
+                alert('فشل الإرسال'); 
+            }
+            
+            btn.disabled = false;
+            btn.innerHTML = 'إرسال <i class="fas fa-paper-plane mr-1"></i>';
+        };
+
+        async function loadEmployeesForAdmin() {
+            const snap = await getDocs(collection(db, "employees"));
+            const select = document.getElementById('msg-receiver');
+            
+            // إضافة خيار الكل
+            const allOpt = document.createElement('option');
+            allOpt.value = "ALL";
+            allOpt.text = "📢 إرسال للجميع (كل الموظفين)";
+            allOpt.style.fontWeight = "bold";
+            allOpt.style.color = "#ef4444"; // لون مميز
+            select.appendChild(allOpt);
+
+            snap.forEach(d => {
+                const emp = d.data();
+                if (emp.phone !== myPhone) {
+                    const opt = document.createElement('option');
+                    opt.value = emp.phone;
+                    opt.text = `${emp.name} (${translateRole(emp.role)})`;
+                    select.appendChild(opt);
+                }
+            });
+        }
+
+        function translateRole(r) {
+            const roles = {'driver':'مندوب', 'sales':'مبيعات', 'store':'مخزن', 'admin':'مدير', 'accountant':'محاسب'};
+            return roles[r] || r;
+        }
+
+        window.switchTab = (tab) => {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(`view-${tab}`).classList.remove('hidden');
+            document.getElementById(`tab-${tab}`).classList.add('active');
+        };
+
+        init();
+    </script>
+</body>
+</html>

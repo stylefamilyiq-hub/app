@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>إدارة المنتجات | Zone 3</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Tajawal', sans-serif; background-color: #09090b; color: #f4f4f5; padding-bottom: 80px; }
+        .glass-card { background: #18181b; border: 1px solid #27272a; border-radius: 20px; padding: 20px; margin-bottom: 20px; position: relative; }
+        .form-group { margin-bottom: 15px; }
+        .form-label { font-size: 11px; color: #a1a1aa; display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select, textarea { background-color: #0c0c0e !important; border: 1px solid #27272a !important; color: white !important; padding: 12px; border-radius: 12px; width: 100%; outline: none; transition: 0.3s; font-size: 13px; }
+        input:focus, select:focus, textarea:focus { border-color: #c25d33 !important; }
+        input.auto-code { background-color: #27272a !important; border-color: #3f3f46 !important; color: #c25d33 !important; font-weight: bold; letter-spacing: 1px; cursor: not-allowed; }
+        .price-input-group { display: flex; align-items: center; gap: 5px; }
+        .price-text-preview { font-size: 10px; color: #c25d33; margin-top: 4px; font-weight: bold; min-height: 15px; }
+        .discount-badge { background-color: rgba(239, 68, 68, 0.1) !important; border: 1px solid rgba(239, 68, 68, 0.3) !important; color: #ef4444 !important; text-align: center; font-weight: 900; width: 80px; }
+        .nav-tab-btn { flex: 1; padding: 12px; text-align: center; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.3s; color: #71717a; background: transparent; }
+        .nav-tab-btn.active { background-color: #27272a; color: #c25d33; box-shadow: 0 4px 15px -5px rgba(0,0,0,0.5); }
+        .btn-rust { background-color: #c25d33; color: white; padding: 12px; border-radius: 12px; font-weight: bold; width: 100%; cursor: pointer; transition: 0.3s; border: none; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-rust:hover { background-color: #a04928; }
+        .btn-rust.editing { background-color: #eab308; color: black; animation: pulse 2s infinite; }
+        .option-btn { min-width: 40px; width: auto; padding: 0 10px; height: 40px; border-radius: 8px; border: 1px solid #3f3f46; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold; color: #71717a; transition: 0.2s; background: #0c0c0e; user-select: none; font-size: 12px; }
+        .option-btn.active { background: #c25d33; color: white; border-color: #c25d33; }
+        .product-row { display: flex; align-items: center; background: #18181b; padding: 10px; border-radius: 16px; margin-bottom: 10px; border: 1px solid #27272a; transition: 0.2s; }
+        .product-row:hover { border-color: #c25d33; }
+        .prod-img { width: 45px; height: 60px; border-radius: 8px; object-fit: cover; background: #27272a; }
+        .prod-info { flex: 1; padding: 0 8px; overflow: hidden; }
+        /* تعديل الأعمدة */
+        .prod-supplier { width: 25%; font-size: 10px; text-align: center; border-right: 1px solid #27272a; border-left: 1px solid #27272a; padding: 0 5px; display: flex; flex-direction: column; justify-content: center; }
+        .prod-stock { width: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 5px; }
+        .prod-actions { display: flex; gap: 5px; }
+        .action-btn { width: 30px; height: 30px; border-radius: 8px; display: flex; justify-content: center; align-items: center; cursor: pointer; background: #27272a; color: #a1a1aa; transition: 0.2s; }
+        .action-btn:hover { color: white; background: #3f3f46; }
+        .action-btn.del:hover { background: #ef4444; }
+        .action-btn.edit:hover { background: #eab308; color: black; }
+        .add-link-btn { border: 1px dashed #52525b; color: #a1a1aa; border-radius: 12px; padding: 10px; width: 100%; font-size: 12px; cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 5px; }
+        .add-link-btn:hover { border-color: #c25d33; color: white; background: rgba(194, 93, 51, 0.1); }
+        .supplier-card { background: #18181b; border: 1px solid #27272a; border-radius: 16px; padding: 15px; margin-bottom: 10px; position: relative; transition: 0.2s; }
+        .supplier-card:hover { border-color: #c25d33; }
+        .sup-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .sup-name { font-weight: bold; color: white; font-size: 14px; }
+        .sup-actions { display: flex; gap: 5px; }
+        .sup-detail { display: flex; align-items: center; gap: 8px; font-size: 11px; color: #a1a1aa; margin-bottom: 4px; }
+        .sup-detail i { width: 15px; text-align: center; color: #c25d33; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(234, 179, 8, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(234, 179, 8, 0); } 100% { box-shadow: 0 0 0 0 rgba(234, 179, 8, 0); } }
+    </style>
+</head>
+<body class="p-4 max-w-xl mx-auto">
+
+    <h1 class="text-2xl font-black text-[#c25d33] uppercase italic mb-4">Zone 3: Management</h1>
+
+    <div class="flex bg-[#18181b] p-1 rounded-2xl mb-6 border border-zinc-800">
+        <div id="tab-btn-products" class="nav-tab-btn active" onclick="switchMainTab('products')"><i class="fas fa-tshirt ml-2"></i> المنتجات</div>
+        <div id="tab-btn-suppliers" class="nav-tab-btn" onclick="switchMainTab('suppliers')"><i class="fas fa-users ml-2"></i> الممولين</div>
+    </div>
+
+    <div id="section-products">
+        <div class="flex justify-between items-center mb-4">
+            <p class="text-xs text-zinc-500">إدارة مخزون البضائع</p>
+            <button onclick="toggleForm()" class="bg-zinc-800 hover:bg-zinc-700 text-white w-10 h-10 rounded-full flex items-center justify-center transition">
+                <i class="fas fa-plus" id="toggle-icon"></i>
+            </button>
+        </div>
+
+        <div id="product-form-container" class="hidden">
+            <div class="glass-card border-[#c25d33]/50 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-1 h-full bg-[#c25d33]"></div>
+                <h3 class="font-bold text-white mb-6 text-sm flex justify-between items-center">
+                    <span id="form-title">إضافة منتج جديد</span>
+                    <span id="edit-indicator" class="hidden text-[10px] bg-yellow-500 text-black px-2 py-1 rounded font-bold">وضع التعديل</span>
+                </h3>
+                
+                <form id="product-form">
+                    <input type="hidden" id="prod-id">
+                    <div class="form-group"><label class="form-label">القسم الرئيسي</label><select id="main-cat-select" onchange="filterSubCats()" required><option value="">اختر القسم...</option></select></div>
+                    <div class="form-group"><label class="form-label">الفئة الفرعية</label><select id="sub-cat-select" onchange="generateCode()" required disabled><option value="">اختر القسم أولاً...</option></select></div>
+                    <div class="form-group"><label class="form-label">كود المنتج</label><input type="text" id="prod-code" placeholder="S-KFN..." class="auto-code" readonly></div>
+                    <div class="form-group"><label class="form-label">اسم المنتج</label><input type="text" id="prod-name" placeholder="اسم المنتج..." required></div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">جهة التجهيز</label>
+                        <select id="prod-source" onchange="toggleSupplierSelect()">
+                            <option value="store">مخزن المتجر</option>
+                            <option value="supplier">من ممول خارجي</option>
+                        </select>
+                        <div id="supplier-select-wrapper" class="hidden mt-2 p-2 border border-blue-500/30 rounded-xl bg-blue-500/5">
+                            <label class="form-label text-blue-400">اختر الممول</label>
+                            <select id="prod-supplier-id" class="border-blue-500/50!important">
+                                <option value="">جار التحميل...</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label text-emerald-500">سعر الشراء</label>
+                        <div class="price-input-group">
+                            <select id="price-buy-hun" class="w-1/3 font-bold text-center border-emerald-500!important" onchange="updatePriceText('buy')"><option value="000">000</option><option value="250">250</option><option value="500">500</option><option value="750">750</option></select>
+                            <input type="number" id="price-buy-th" placeholder="ألف" class="w-2/3 border-emerald-500!important" min="1" max="999" oninput="updatePriceText('buy')">
+                            <span class="text-xs text-emerald-500 font-bold whitespace-nowrap">د.ع</span>
+                        </div>
+                        <div id="price-buy-text" class="price-text-preview text-emerald-500!important" style="color: #10b981;"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">السعر القديم</label>
+                        <div class="price-input-group">
+                            <select id="price-sell-hun" class="w-1/3 font-bold text-center" onchange="updatePriceText('sell')"><option value="000">000</option><option value="250">250</option><option value="500">500</option><option value="750">750</option></select>
+                            <input type="number" id="price-sell-th" placeholder="ألف" class="w-2/3" min="1" max="999" oninput="updatePriceText('sell')">
+                            <span class="text-xs text-zinc-500 font-bold whitespace-nowrap">د.ع</span>
+                        </div>
+                        <div id="price-sell-text" class="price-text-preview"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label text-[#c25d33]">السعر الجديد</label>
+                        <div class="price-input-group">
+                            <select id="price-new-hun" class="w-1/3 font-bold text-center border-[#c25d33]!important" onchange="updatePriceText('new')"><option value="000">000</option><option value="250">250</option><option value="500">500</option><option value="750">750</option></select>
+                            <input type="number" id="price-new-th" placeholder="ألف" class="w-2/3 border-[#c25d33]!important" min="1" max="999" required oninput="updatePriceText('new')">
+                            <span class="text-xs text-[#c25d33] font-bold whitespace-nowrap">د.ع</span>
+                        </div>
+                        <div id="price-new-text" class="price-text-preview"></div>
+                        <div class="mt-2 flex items-center justify-end gap-2">
+                            <label class="text-[10px] text-zinc-400 font-bold">الخصم المحتسب:</label>
+                            <input type="text" id="calc-discount" class="discount-badge" placeholder="0%" readonly>
+                        </div>
+                    </div>
+
+                    <div class="form-group"><label class="form-label">الدولة</label><select id="prod-country"><option value="Turkey">تركيا</option><option value="China">الصين</option><option value="Iraq">العراق</option></select></div>
+                    <div class="form-group"><label class="form-label">سنة الصنع</label><select id="prod-year"><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option></select></div>
+                    <div class="form-group"><label class="form-label">الموسم</label><select id="prod-season"><option value="winter">شتوي</option><option value="summer">صيفي</option><option value="all">كل المواسم</option></select></div>
+
+                    <div class="form-group">
+                        <label class="form-label">الألوان</label>
+                        <div class="flex gap-2 flex-wrap" id="colors-container">
+                            <div class="option-btn" onclick="toggleColor(this, 'أسود')">أسود</div><div class="option-btn" onclick="toggleColor(this, 'أبيض')">أبيض</div><div class="option-btn" onclick="toggleColor(this, 'رصاصي')">رصاصي</div><div class="option-btn" onclick="toggleColor(this, 'بيج')">بيج</div><div class="option-btn" onclick="toggleColor(this, 'نيلي')">نيلي</div><div class="option-btn" onclick="toggleColor(this, 'أزرق')">أزرق</div><div class="option-btn" onclick="toggleColor(this, 'سمائي')">سمائي</div><div class="option-btn" onclick="toggleColor(this, 'أحمر')">أحمر</div><div class="option-btn" onclick="toggleColor(this, 'ماروني')">ماروني</div><div class="option-btn" onclick="toggleColor(this, 'أخضر')">أخضر</div><div class="option-btn" onclick="toggleColor(this, 'زيتوني')">زيتوني</div><div class="option-btn" onclick="toggleColor(this, 'أصفر')">أصفر</div><div class="option-btn" onclick="toggleColor(this, 'خردلي')">خردلي</div><div class="option-btn" onclick="toggleColor(this, 'برتقالي')">برتقالي</div><div class="option-btn" onclick="toggleColor(this, 'وردي')">وردي</div><div class="option-btn" onclick="toggleColor(this, 'بفسجي')">بفسجي</div><div class="option-btn" onclick="toggleColor(this, 'بني')">بني</div><div class="option-btn" onclick="toggleColor(this, 'جوزي')">جوزي</div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">المقاسات</label>
+                        <div class="flex gap-2 flex-wrap" id="sizes-container">
+                            <div class="option-btn" onclick="toggleSize(this, 'S')">S</div><div class="option-btn" onclick="toggleSize(this, 'M')">M</div><div class="option-btn" onclick="toggleSize(this, 'L')">L</div><div class="option-btn" onclick="toggleSize(this, 'XL')">XL</div><div class="option-btn" onclick="toggleSize(this, 'XXL')">XXL</div><div class="option-btn" onclick="toggleSize(this, '3XL')">3XL</div><div class="option-btn" onclick="toggleSize(this, 'فري سايز')">فري سايز</div><div class="option-btn" onclick="toggleSize(this, 'قياس خاص')">قياس خاص</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">روابط الصور</label>
+                        <div id="images-container" class="flex flex-col gap-2"></div>
+                        <button type="button" class="add-link-btn mt-2" onclick="addNewImageField()"><i class="fas fa-plus"></i> إضافة صورة</button>
+                    </div>
+
+                    <div class="form-group"><label class="form-label">الوصف</label><textarea id="prod-description" rows="3" placeholder="وصف المنتج..."></textarea></div>
+                    <div class="form-group"><label class="form-label">ملاحظات</label><textarea id="prod-notes" rows="2" placeholder="ملاحظات إدارية..."></textarea></div>
+
+                    <div class="form-group border border-zinc-800 p-3 rounded-xl bg-zinc-900/50">
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="text-xs font-bold text-yellow-500"><i class="fas fa-exclamation-triangle ml-1"></i> تنبيه نفاذ الكمية</label>
+                            <input type="checkbox" id="stock-toggle" class="w-5 h-5 accent-[#c25d33] cursor-pointer" onchange="toggleStockInput()">
+                        </div>
+                        <div id="stock-qty-container" class="hidden mt-2"><label class="form-label">العدد المتبقي</label><input type="number" id="stock-qty" placeholder="مثال: 2"></div>
+                    </div>
+
+                    <div class="flex gap-2 mt-6">
+                        <button type="submit" id="btn-submit" class="btn-rust"><i class="fas fa-save"></i> حفظ</button>
+                        <button type="button" onclick="resetForm()" class="bg-zinc-800 text-zinc-400 p-3 rounded-xl hover:text-white w-1/3 text-center">إلغاء</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="inventory-card" class="glass-card">
+            <h3 class="font-bold text-white mb-4 text-sm"><i class="fas fa-boxes ml-2 text-zinc-500"></i> المخزون الحالي</h3>
+            <input type="text" id="search-input" placeholder="بحث..." oninput="filterProducts()" class="mb-2">
+            <div class="flex gap-2 mb-4">
+                <div class="w-1/2"><select id="filter-main" class="w-full text-xs" onchange="updateFilterSubCats()"><option value="">كل الأقسام</option></select></div>
+                <div class="w-1/2"><select id="filter-sub" class="w-full text-xs" disabled onchange="filterProducts()"><option value="">كل الفئات</option></select></div>
+            </div>
+            
+            <div class="flex items-center px-4 py-2 text-[10px] text-zinc-500 font-bold border-b border-zinc-800 mb-2">
+                <div class="flex-1">المنتج</div>
+                <div class="w-1/4 text-center">المصدر</div> <div class="w-[40px] text-center">الكمية</div>
+                <div class="w-[60px] text-center">الإجراء</div>
+            </div>
+            <div id="products-list"><div class="text-center py-10 text-zinc-500">جاري التحميل...</div></div>
+        </div>
+    </div>
+
+    <div id="section-suppliers" class="hidden">
+        <div class="flex justify-between items-center mb-4">
+            <p class="text-xs text-zinc-500">جهات التجهيز الخارجية</p>
+            <button onclick="toggleSupForm()" class="bg-zinc-800 hover:bg-zinc-700 text-white w-10 h-10 rounded-full flex items-center justify-center transition">
+                <i class="fas fa-plus" id="sup-toggle-icon"></i>
+            </button>
+        </div>
+        <div id="supplier-form-container" class="hidden mb-6">
+            <div class="glass-card border-blue-500/30 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-1 h-full bg-blue-500"></div>
+                <h3 class="font-bold text-white mb-4 text-sm"><span id="sup-form-title">إضافة ممول جديد</span></h3>
+                <form id="supplier-form">
+                    <input type="hidden" id="sup-id">
+                    <div class="form-group"><label class="form-label">اسم الممول / المتجر</label><input type="text" id="sup-name" placeholder="مثال: متجر اسطنبول" required></div>
+                    <div class="form-group"><label class="form-label">رقم الهاتف</label><input type="tel" id="sup-phone" placeholder="07..."></div>
+                    <div class="form-group"><label class="form-label">العنوان</label><input type="text" id="sup-address" placeholder="بغداد - الشورجة..."></div>
+                    <div class="form-group"><label class="form-label">ملاحظات</label><textarea id="sup-notes" rows="2" placeholder="نوع البضاعة، طريقة الدفع..."></textarea></div>
+                    <div class="flex gap-2 mt-4">
+                        <button type="submit" class="bg-blue-600 text-white p-3 rounded-xl font-bold w-full hover:bg-blue-700 transition">حفظ الممول</button>
+                        <button type="button" onclick="resetSupForm()" class="bg-zinc-800 text-zinc-400 p-3 rounded-xl hover:text-white w-1/3 text-center">إلغاء</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div id="suppliers-list" class="grid grid-cols-1 gap-3"><div class="text-center py-10 text-zinc-500">جاري تحميل الممولين...</div></div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, updateDoc, deleteDoc, doc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyCyEE_ZhEy3nHCnsTbc_NTomf4mynaCNhk",
+          authDomain: "style-family-store.firebaseapp.com",
+          projectId: "style-family-store",
+          storageBucket: "style-family-store.firebasestorage.app",
+          messagingSenderId: "762312513255",
+          appId: "1:762312513255:web:1097f9c2446a7fd1bdb442"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // --- التبويبات ---
+        window.switchMainTab = (tabName) => {
+            if(tabName === 'products') {
+                document.getElementById('section-products').classList.remove('hidden');
+                document.getElementById('section-suppliers').classList.add('hidden');
+                document.getElementById('tab-btn-products').classList.add('active');
+                document.getElementById('tab-btn-suppliers').classList.remove('active');
+            } else {
+                document.getElementById('section-products').classList.add('hidden');
+                document.getElementById('section-suppliers').classList.remove('hidden');
+                document.getElementById('tab-btn-products').classList.remove('active');
+                document.getElementById('tab-btn-suppliers').classList.add('active');
+                loadSuppliers(); 
+            }
+        };
+
+        let allCategoriesMain = []; let allCategoriesSub = []; let allProducts = []; let selectedSizes = []; let selectedColors = [];
+        let allSuppliersCache = []; // كاش الممولين العالمي
+
+        async function loadCategories() {
+            const q = query(collection(db, "categories"));
+            const snapshot = await getDocs(q);
+            allCategoriesMain = []; allCategoriesSub = [];
+            snapshot.forEach(doc => {
+                const data = { id: doc.id, ...doc.data() };
+                if(data.type === 'MAIN') allCategoriesMain.push(data); else if(data.type === 'SUB') allCategoriesSub.push(data);
+            });
+            const mainSelect = document.getElementById('main-cat-select');
+            mainSelect.innerHTML = '<option value="">اختر القسم...</option>';
+            allCategoriesMain.sort((a,b) => (a.order||0) - (b.order||0)).forEach(c => mainSelect.innerHTML += `<option value="${c.id}">${c.name}</option>`);
+            const filterMain = document.getElementById('filter-main');
+            filterMain.innerHTML = '<option value="">كل الأقسام</option>';
+            allCategoriesMain.forEach(c => filterMain.innerHTML += `<option value="${c.id}">${c.name}</option>`);
+        }
+
+        // --- تحميل بيانات الممولين للكاش والقائمة ---
+        async function loadSuppliersData() {
+            const q = query(collection(db, "suppliers"), orderBy("name"));
+            const snapshot = await getDocs(q);
+            allSuppliersCache = [];
+            const supSelect = document.getElementById('prod-supplier-id');
+            supSelect.innerHTML = '<option value="">اختر الممول...</option>';
+            
+            snapshot.forEach(doc => {
+                const s = { id: doc.id, ...doc.data() };
+                allSuppliersCache.push(s);
+                supSelect.innerHTML += `<option value="${s.id}">${s.name}</option>`;
+            });
+        }
+
+        window.toggleSupplierSelect = () => {
+            const source = document.getElementById('prod-source').value;
+            const wrapper = document.getElementById('supplier-select-wrapper');
+            if (source === 'supplier') wrapper.classList.remove('hidden'); else { wrapper.classList.add('hidden'); document.getElementById('prod-supplier-id').value = ""; }
+        };
+
+        window.filterSubCats = () => {
+            const mainId = document.getElementById('main-cat-select').value;
+            const subSelect = document.getElementById('sub-cat-select');
+            subSelect.innerHTML = '<option value="">اختر الفئة...</option>'; subSelect.disabled = true;
+            if(mainId) {
+                const filteredSubs = allCategoriesSub.filter(s => s.parent_id === mainId);
+                filteredSubs.sort((a,b) => (a.order||0) - (b.order||0)).forEach(s => subSelect.innerHTML += `<option value="${s.id}">${s.name}</option>`);
+                subSelect.disabled = false; generateCode();
+            }
+        };
+
+        window.updateFilterSubCats = () => {
+            const mainId = document.getElementById('filter-main').value;
+            const subSelect = document.getElementById('filter-sub');
+            subSelect.innerHTML = '<option value="">كل الفئات</option>';
+            if(mainId) {
+                const filteredSubs = allCategoriesSub.filter(s => s.parent_id === mainId);
+                filteredSubs.sort((a,b) => (a.order||0) - (b.order||0)).forEach(s => subSelect.innerHTML += `<option value="${s.id}">${s.name}</option>`);
+                subSelect.disabled = false;
+            } else { subSelect.disabled = true; }
+            filterProducts();
+        };
+
+        window.generateCode = () => {
+            if(document.getElementById('prod-id').value !== "") return;
+            const mainId = document.getElementById('main-cat-select').value;
+            const subId = document.getElementById('sub-cat-select').value;
+            const codeInput = document.getElementById('prod-code');
+            if(!mainId || !subId) { codeInput.value = ""; return; }
+            const mainCat = allCategoriesMain.find(c => c.id === mainId);
+            const K = mainCat ? (mainCat.order || 0) : 0;
+            const subCat = allCategoriesSub.find(c => c.id === subId);
+            const F = subCat ? (subCat.order || 0) : 0;
+            const count = allProducts.filter(p => p.main_cat_id === mainId && p.sub_cat_id === subId).length;
+            const N = count + 1;
+            codeInput.value = `S-${K}${F}${N}`;
+        };
+
+        window.toggleSize = (btn, size) => {
+            if(selectedSizes.includes(size)) { selectedSizes = selectedSizes.filter(s => s !== size); btn.classList.remove('active'); } 
+            else { selectedSizes.push(size); btn.classList.add('active'); }
+        };
+        window.toggleColor = (btn, color) => {
+            if(selectedColors.includes(color)) { selectedColors = selectedColors.filter(c => c !== color); btn.classList.remove('active'); } 
+            else { selectedColors.push(color); btn.classList.add('active'); }
+        };
+        window.addNewImageField = (val = '') => {
+            const container = document.getElementById('images-container');
+            const count = container.children.length;
+            if(count >= 10) { alert("الحد الأقصى 10 صور فقط"); return; }
+            const wrapper = document.createElement('div'); wrapper.className = 'flex gap-2 items-center';
+            const input = document.createElement('input'); input.type = 'url'; input.placeholder = `رابط الصورة ${count + 1}${count === 0 ? ' (الرئيسية)' : ''}`; input.value = val; input.className = 'flex-1'; input.style.marginBottom = '0'; if(count === 0) input.required = true;
+            wrapper.appendChild(input);
+            if(count > 0) {
+                const delBtn = document.createElement('button'); delBtn.type = 'button'; delBtn.className = 'bg-red-900/30 text-red-500 w-10 h-[46px] rounded-xl flex items-center justify-center hover:bg-red-500 hover:text-white transition'; delBtn.innerHTML = '<i class="fas fa-trash"></i>'; delBtn.onclick = () => wrapper.remove(); wrapper.appendChild(delBtn);
+            }
+            container.appendChild(wrapper);
+        }
+        window.toggleStockInput = () => {
+            const isChecked = document.getElementById('stock-toggle').checked;
+            document.getElementById('stock-qty-container').classList.toggle('hidden', !isChecked);
+        };
+
+        const units = ["", "واحد", "اثنان", "ثلاثة", "أربعة", "خمسة", "ستة", "سبعة", "ثمانية", "تسعة"];
+        const teens = ["عشرة", "أحد عشر", "اثنا عشر", "ثلاثة عشر", "أربعة عشر", "خمسة عشر", "ستة عشر", "سبعة عشر", "ثمانية عشر", "تسعة عشر"];
+        const tens = ["", "", "عشرون", "ثلاثون", "أربعون", "خمسون", "ستون", "سبعون", "ثمانون", "تسعون"];
+        const hundreds = ["", "مائة", "مائتان", "ثلاثمائة", "أربعمائة", "خمسمائة", "ستمائة", "سبعمائة", "ثمانمائة", "تسعمائة"];
+        function numberToText(n) {
+            if (n === 0) return ""; if (n < 10) return units[n]; if (n < 20) return teens[n - 10]; if (n < 100) return tens[Math.floor(n / 10)] + (n % 10 ? " و" + units[n % 10] : ""); if (n < 1000) return hundreds[Math.floor(n / 100)] + (n % 100 ? " و" + numberToText(n % 100) : ""); return n; 
+        }
+        window.updatePriceText = (type) => {
+            const thInput = document.getElementById(`price-${type}-th`).value;
+            const hunInput = document.getElementById(`price-${type}-hun`).value;
+            if(type !== 'buy') calculateDiscount();
+            if(!thInput) { document.getElementById(`price-${type}-text`).innerText = ""; return; }
+            const thVal = parseInt(thInput);
+            let text = numberToText(thVal) + " ألف";
+            if (hunInput !== "000") { if (hunInput === "250") text += " ومئتان وخمسون"; else if (hunInput === "500") text += " وخمسمائة"; else if (hunInput === "750") text += " وسبعمائة وخمسون"; }
+            document.getElementById(`price-${type}-text`).innerText = text + " دينار";
+        };
+        function calculateDiscount() {
+            const sellTh = parseInt(document.getElementById('price-sell-th').value) || 0; const sellHun = parseInt(document.getElementById('price-sell-hun').value) || 0; const pOld = (sellTh * 1000) + sellHun;
+            const newTh = parseInt(document.getElementById('price-new-th').value) || 0; const newHun = parseInt(document.getElementById('price-new-hun').value) || 0; const pNew = (newTh * 1000) + newHun;
+            if(pOld > pNew && pOld > 0) { document.getElementById('calc-discount').value = Math.round(((pOld - pNew) / pOld) * 100) + "%"; } else { document.getElementById('calc-discount').value = ""; }
+        }
+
+        async function loadProducts() {
+            // نضمن تحميل الممولين أولاً للعرض الصحيح
+            await loadSuppliersData(); 
+            const listDiv = document.getElementById('products-list');
+            const q = query(collection(db, "products"), orderBy("createdAt", "desc"));
+            const snapshot = await getDocs(q);
+            allProducts = []; snapshot.forEach(doc => allProducts.push({ id: doc.id, ...doc.data() }));
+            filterProducts(); 
+        }
+
+        function renderProducts(products) {
+            const listDiv = document.getElementById('products-list');
+            if(products.length === 0) { listDiv.innerHTML = '<div class="text-center py-4 text-zinc-600">لا توجد منتجات..</div>'; return; }
+            listDiv.innerHTML = products.map(p => {
+                const subCatName = allCategoriesSub.find(s => s.id === p.sub_cat_id)?.name || 'غير محدد';
+                let stockDisplay = p.low_stock ? `<span class="text-yellow-500 font-black text-sm">${p.stock_qty}</span>` : `<i class="fa-solid fa-check text-green-500 text-sm"></i>`;
+                
+                // تحديد عرض المصدر (الممول)
+                let sourceDisplay = '<span class="text-zinc-500">المتجر</span>';
+                if (p.source === 'supplier' && p.supplier_id) {
+                    const sup = allSuppliersCache.find(s => s.id === p.supplier_id);
+                    if (sup) {
+                        sourceDisplay = `
+                            <div class="text-[10px] font-bold text-blue-400 truncate">${sup.name}</div>
+                            <div class="text-[8px] text-zinc-600 truncate opacity-70">${sup.address || '-'}</div>
+                        `;
+                    } else {
+                        sourceDisplay = '<span class="text-red-500 text-[9px]">ممول محذوف</span>';
+                    }
+                }
+
+                return `
+                    <div class="product-row">
+                        <img src="${(p.images && p.images[0]) ? p.images[0] : ''}" class="prod-img" onerror="this.src='https://via.placeholder.com/50'">
+                        <div class="prod-info">
+                            <div class="text-white font-bold text-sm truncate">${p.name}</div>
+                            <div class="text-[10px] text-zinc-500 flex gap-2"><span class="bg-zinc-800 px-1 rounded text-[#c25d33] font-bold">${p.code || '-'}</span><span class="text-zinc-400 truncate">${subCatName}</span></div>
+                            <div class="text-xs font-bold mt-1 text-white">${Number(p.price_new).toLocaleString()}</div>
+                        </div>
+                        <div class="prod-supplier">${sourceDisplay}</div>
+                        <div class="prod-stock"><span class="text-[9px] text-zinc-600 mb-1">العدد</span>${stockDisplay}</div>
+                        <div class="prod-actions"><div onclick='editProduct(${JSON.stringify(p)})' class="action-btn edit"><i class="fas fa-pen"></i></div><div onclick="deleteProduct('${p.id}')" class="action-btn del"><i class="fas fa-trash"></i></div></div>
+                    </div>`;
+            }).join('');
+        }
+
+        document.getElementById('product-form').onsubmit = async (e) => {
+            e.preventDefault(); const btn = document.getElementById('btn-submit'); btn.innerHTML = 'جاري الحفظ...'; btn.disabled = true;
+            const prodId = document.getElementById('prod-id').value;
+            let imgs = []; document.querySelectorAll('#images-container input').forEach(inp => { if(inp.value.trim()) imgs.push(inp.value.trim()); });
+            const pBuy = (parseInt(document.getElementById('price-buy-th').value)||0)*1000 + parseInt(document.getElementById('price-buy-hun').value);
+            const pOld = (parseInt(document.getElementById('price-sell-th').value)||0)*1000 + parseInt(document.getElementById('price-sell-hun').value);
+            const pNew = (parseInt(document.getElementById('price-new-th').value)||0)*1000 + parseInt(document.getElementById('price-new-hun').value);
+            
+            const data = {
+                code: document.getElementById('prod-code').value, name: document.getElementById('prod-name').value,
+                main_cat_id: document.getElementById('main-cat-select').value, sub_cat_id: document.getElementById('sub-cat-select').value,
+                source: document.getElementById('prod-source').value, 
+                supplier_id: document.getElementById('prod-supplier-id').value, 
+                price_buy: pBuy, price_sell: pOld, price_new: pNew,
+                discount: document.getElementById('calc-discount').value, country: document.getElementById('prod-country').value,
+                year: document.getElementById('prod-year').value, season: document.getElementById('prod-season').value,
+                sizes: selectedSizes, colors: selectedColors, images: imgs, description: document.getElementById('prod-description').value,
+                notes: document.getElementById('prod-notes').value, low_stock: document.getElementById('stock-toggle').checked,
+                stock_qty: document.getElementById('stock-toggle').checked ? Number(document.getElementById('stock-qty').value) : 0,
+                updatedAt: serverTimestamp()
+            };
+            if(!prodId) data.createdAt = serverTimestamp();
+            try {
+                if(prodId) { await updateDoc(doc(db, "products", prodId), data); alert("✅ تم تعديل المنتج"); } 
+                else { await addDoc(collection(db, "products"), data); alert("✅ تم إضافة المنتج"); }
+                resetForm(); loadProducts();
+            } catch(err) { alert("خطأ: " + err.message); }
+            btn.innerHTML = '<i class="fas fa-save"></i> حفظ'; btn.disabled = false;
+        };
+
+        window.editProduct = (p) => {
+            toggleForm(true); document.getElementById('form-title').innerText = 'تعديل المنتج'; document.getElementById('edit-indicator').classList.remove('hidden'); document.getElementById('btn-submit').classList.add('editing');
+            document.getElementById('prod-id').value = p.id; document.getElementById('prod-code').value = p.code; document.getElementById('prod-name').value = p.name; 
+            document.getElementById('prod-source').value = p.source || 'store'; toggleSupplierSelect(); setTimeout(() => { document.getElementById('prod-supplier-id').value = p.supplier_id || ''; }, 300);
+            document.getElementById('main-cat-select').value = p.main_cat_id; filterSubCats(); setTimeout(() => { document.getElementById('sub-cat-select').value = p.sub_cat_id; }, 100);
+            
+            const setPriceParts = (price, type) => {
+                if(price) { document.getElementById(`price-${type}-th`).value = Math.floor(price/1000); document.getElementById(`price-${type}-hun`).value = (price%1000).toString().padStart(3,'0'); updatePriceText(type); }
+                else { document.getElementById(`price-${type}-th`).value = ''; document.getElementById(`price-${type}-hun`).value = '000'; document.getElementById(`price-${type}-text`).innerText = ''; }
+            };
+            setPriceParts(p.price_buy, 'buy'); setPriceParts(p.price_sell, 'sell'); setPriceParts(p.price_new, 'new');
+            
+            document.getElementById('calc-discount').value = p.discount || ''; document.getElementById('prod-country').value = p.country; document.getElementById('prod-year').value = p.year; document.getElementById('prod-season').value = p.season;
+            document.getElementById('images-container').innerHTML = ''; if(p.images && p.images.length > 0) p.images.forEach(img => addNewImageField(img)); else addNewImageField();
+            document.getElementById('prod-description').value = p.description || ''; document.getElementById('prod-notes').value = p.notes || '';
+            document.getElementById('stock-toggle').checked = p.low_stock || false; document.getElementById('stock-qty').value = p.stock_qty || ''; toggleStockInput();
+            
+            selectedSizes = p.sizes || []; document.querySelectorAll('#sizes-container .option-btn').forEach(btn => btn.classList.toggle('active', selectedSizes.includes(btn.innerText)));
+            selectedColors = p.colors || []; document.querySelectorAll('#colors-container .option-btn').forEach(btn => btn.classList.toggle('active', selectedColors.includes(btn.innerText)));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.deleteProduct = async (id) => { if(confirm("حذف المنتج؟")) { await deleteDoc(doc(db, "products", id)); loadProducts(); } };
+        window.resetForm = () => { 
+            document.getElementById('product-form').reset(); document.getElementById('prod-id').value = ""; document.getElementById('edit-indicator').classList.add('hidden'); document.getElementById('btn-submit').classList.remove('editing'); 
+            selectedSizes = []; selectedColors = []; document.querySelectorAll('.option-btn').forEach(btn => btn.classList.remove('active')); 
+            document.getElementById('images-container').innerHTML = ''; addNewImageField(); document.getElementById('stock-qty-container').classList.add('hidden'); 
+            document.getElementById('price-buy-text').innerText = ''; document.getElementById('price-sell-text').innerText = ''; document.getElementById('price-new-text').innerText = ''; 
+            toggleSupplierSelect(); toggleForm(false); 
+        };
+        window.toggleForm = (f=null) => { const fm = document.getElementById('product-form-container'), inv = document.getElementById('inventory-card'), ic = document.getElementById('toggle-icon'), open = f!==null ? f : fm.classList.contains('hidden'); if(open){ fm.classList.remove('hidden'); inv.classList.add('hidden'); ic.classList.replace('fa-plus','fa-minus'); } else { fm.classList.add('hidden'); inv.classList.remove('hidden'); ic.classList.replace('fa-minus','fa-plus'); } };
+        window.filterProducts = () => {
+            const term = document.getElementById('search-input').value.toLowerCase();
+            const fMain = document.getElementById('filter-main').value, fSub = document.getElementById('filter-sub').value;
+            renderProducts(allProducts.filter(p => ((p.name&&p.name.toLowerCase().includes(term))||(p.code&&p.code.toLowerCase().includes(term))) && (fMain?p.main_cat_id===fMain:true) && (fSub?p.sub_cat_id===fSub:true)));
+        };
+
+        // --- الممولين ---
+        async function loadSuppliers() {
+            const listDiv = document.getElementById('suppliers-list');
+            listDiv.innerHTML = '<div class="text-center py-10 text-zinc-500"><i class="fas fa-circle-notch fa-spin"></i></div>';
+            const q = query(collection(db, "suppliers"), orderBy("createdAt", "desc"));
+            const snapshot = await getDocs(q);
+            let allSuppliers = [];
+            snapshot.forEach(doc => allSuppliers.push({ id: doc.id, ...doc.data() }));
+            if(allSuppliers.length === 0) { listDiv.innerHTML = '<div class="text-center py-10 text-zinc-600">لا يوجد ممولين</div>'; return; }
+            listDiv.innerHTML = allSuppliers.map(s => `
+                <div class="supplier-card">
+                    <div class="sup-header"><div class="sup-name">${s.name}</div><div class="sup-actions"><div onclick='editSupplier(${JSON.stringify(s)})' class="action-btn edit"><i class="fas fa-pen"></i></div><div onclick="deleteSupplier('${s.id}')" class="action-btn del"><i class="fas fa-trash"></i></div></div></div>
+                    ${s.phone ? `<div class="sup-detail"><i class="fas fa-phone"></i> ${s.phone} <a href="tel:${s.phone}" class="mr-auto bg-green-900/30 text-green-500 px-2 rounded text-[9px]">اتصال</a></div>` : ''}
+                    ${s.address ? `<div class="sup-detail"><i class="fas fa-map-marker-alt"></i> ${s.address}</div>` : ''}
+                    ${s.notes ? `<div class="sup-detail border-t border-zinc-800 pt-2 mt-2 text-zinc-500 italic">"${s.notes}"</div>` : ''}
+                </div>`).join('');
+        }
+        document.getElementById('supplier-form').onsubmit = async (e) => {
+            e.preventDefault(); const btn = e.target.querySelector('button[type="submit"]'); const txt = btn.innerText; btn.innerText = 'جاري...'; btn.disabled = true;
+            const id = document.getElementById('sup-id').value;
+            const data = { name: document.getElementById('sup-name').value, phone: document.getElementById('sup-phone').value, address: document.getElementById('sup-address').value, notes: document.getElementById('sup-notes').value, updatedAt: serverTimestamp() };
+            try { if(id) await updateDoc(doc(db, "suppliers", id), data); else { data.createdAt = serverTimestamp(); await addDoc(collection(db, "suppliers"), data); } alert("✅ تم"); resetSupForm(); loadSuppliers(); loadSuppliersData(); } catch(err) { alert("خطأ"); } btn.innerText = txt; btn.disabled = false;
+        };
+        window.editSupplier = (s) => { toggleSupForm(true); document.getElementById('sup-form-title').innerText='تعديل'; document.getElementById('sup-id').value=s.id; document.getElementById('sup-name').value=s.name; document.getElementById('sup-phone').value=s.phone||''; document.getElementById('sup-address').value=s.address||''; document.getElementById('sup-notes').value=s.notes||''; window.scrollTo({top:0,behavior:'smooth'}); };
+        window.deleteSupplier = async (id) => { if(confirm("حذف؟")) { await deleteDoc(doc(db,"suppliers",id)); loadSuppliers(); loadSuppliersData(); } };
+        window.toggleSupForm = (f=null) => { const fm = document.getElementById('supplier-form-container'), ic = document.getElementById('sup-toggle-icon'), open = f!==null ? f : fm.classList.contains('hidden'); if(open){ fm.classList.remove('hidden'); ic.classList.replace('fa-plus','fa-minus'); } else { fm.classList.add('hidden'); ic.classList.replace('fa-minus','fa-plus'); } };
+        window.resetSupForm = () => { document.getElementById('supplier-form').reset(); document.getElementById('sup-id').value=""; document.getElementById('sup-form-title').innerText='إضافة'; toggleSupForm(false); };
+
+        loadCategories(); loadProducts(); addNewImageField(); 
+    </script>
+</body>
+</html>

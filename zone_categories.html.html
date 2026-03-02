@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>إدارة الأقسام | Zone 2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Tajawal', sans-serif; background-color: #09090b; color: #f4f4f5; padding-bottom: 50px; }
+        
+        /* البطاقات */
+        .glass-card { background: #18181b; border: 1px solid #27272a; border-radius: 20px; padding: 20px; height: 100%; display: flex; flex-direction: column; justify-content: flex-start; }
+        
+        /* الحقول */
+        input, select { background-color: #0c0c0e !important; border: 1px solid #27272a !important; color: white !important; padding: 12px; border-radius: 12px; width: 100%; outline: none; transition: 0.3s; margin-bottom: 10px; font-size: 13px; }
+        input:focus, select:focus { border-color: #c25d33 !important; }
+        
+        /* الأزرار */
+        .btn-rust { background-color: #c25d33; color: white; padding: 10px; border-radius: 12px; font-weight: bold; width: 100%; cursor: pointer; transition: 0.3s; border: none; }
+        .btn-rust:hover { background-color: #a04928; }
+        .btn-rust.editing { background-color: #eab308; color: black; animation: pulse 2s infinite; }
+
+        /* الجدول */
+        .custom-table { width: 100%; border-collapse: separate; border-spacing: 0 8px; margin-top: 10px; }
+        .custom-table th { color: #71717a; font-size: 11px; padding: 10px; text-align: right; }
+        .row-card td { background: #18181b; padding: 15px; border-top: 1px solid #27272a; border-bottom: 1px solid #27272a; vertical-align: middle; }
+        .row-card td:first-child { border-right: 1px solid #27272a; border-top-right-radius: 16px; border-bottom-right-radius: 16px; }
+        .row-card td:last-child { border-left: 1px solid #27272a; border-top-left-radius: 16px; border-bottom-left-radius: 16px; }
+
+        /* الأزرار الصغيرة والشارات */
+        .action-btn { width: 32px; height: 32px; border-radius: 8px; display: inline-flex; justify-content: center; align-items: center; cursor: pointer; transition: 0.2s; background: #27272a; color: #a1a1aa; margin-left: 5px; }
+        .action-btn:hover { background: #3f3f46; color: white; }
+        .action-btn.delete:hover { background: #ef4444; color: white; }
+        .action-btn.edit:hover { background: #eab308; color: black; }
+
+        .sub-chip { display: inline-flex; align-items: center; background: #000; border: 1px solid #3f3f46; padding: 4px 8px 4px 12px; border-radius: 20px; font-size: 12px; color: #d4d4d8; margin: 3px; }
+        .sub-chip img { width: 18px; height: 18px; border-radius: 50%; margin-left: 8px; border: 1px solid #52525b; }
+        .sub-actions { margin-right: 8px; display: flex; gap: 2px; }
+        .sub-btn { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; font-size: 10px; }
+        .sub-btn.edit { background: #3f3f46; color: #fbbf24; }
+        .sub-btn.edit:hover { background: #fbbf24; color: black; }
+        .sub-btn.del { background: #3f3f46; color: #f87171; }
+        .sub-btn.del:hover { background: #ef4444; color: white; }
+
+        .add-sub-mini { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; background: #c25d33; border-radius: 50%; color: white; font-size: 12px; margin-right: 5px; box-shadow: 0 0 10px rgba(194, 93, 51, 0.3); }
+
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(234, 179, 8, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(234, 179, 8, 0); } 100% { box-shadow: 0 0 0 0 rgba(234, 179, 8, 0); } }
+    </style>
+</head>
+<body class="p-4 max-w-6xl mx-auto">
+
+    <div class="text-center mb-8">
+        <h1 class="text-2xl font-black text-[#c25d33] uppercase italic">Zone 2: Categories</h1>
+        <p class="text-xs text-zinc-500">الهيكل التنظيمي للمتجر</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8 items-start">
+        
+        <div class="glass-card border-[#c25d33]/50 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-1 h-full bg-[#c25d33]"></div>
+            <h3 class="font-bold text-white mb-4 text-sm flex items-center justify-between">
+                <span><i class="fas fa-layer-group ml-2 text-[#c25d33]"></i> القسم الرئيسي</span>
+                <span id="main-edit-indicator" class="hidden text-[10px] bg-yellow-500 text-black px-2 py-1 rounded font-bold">وضع التعديل</span>
+            </h3>
+            <form id="form-main">
+                <input type="hidden" id="main-id"> 
+                <div class="flex gap-2">
+                    <div class="w-3/4">
+                        <label class="text-[10px] text-zinc-500">اسم القسم</label>
+                        <input type="text" id="main-name" placeholder="مثال: رجالي" required>
+                    </div>
+                    <div class="w-1/4">
+                        <label class="text-[10px] text-zinc-500">التسلسل</label>
+                        <input type="number" id="main-order" placeholder="1" required class="text-center">
+                    </div>
+                </div>
+                <button type="submit" id="btn-main-submit" class="btn-rust text-sm mt-2"><i class="fas fa-plus ml-1"></i> إضافة القسم</button>
+                <button type="button" onclick="cancelMainEdit()" id="btn-cancel-main" class="hidden w-full mt-2 text-xs text-zinc-500 hover:text-white">إلغاء</button>
+            </form>
+        </div>
+
+        <div class="glass-card">
+            <h3 class="font-bold text-white mb-4 text-sm flex items-center justify-between">
+                <span><i class="fas fa-tags ml-2 text-zinc-500"></i> الفئات الفرعية</span>
+                <span id="sub-edit-indicator" class="hidden text-[10px] bg-yellow-500 text-black px-2 py-1 rounded font-bold">وضع التعديل</span>
+            </h3>
+            <form id="form-sub">
+                <input type="hidden" id="sub-id"> <label class="text-[10px] text-zinc-500">تابع للقسم</label>
+                <select id="parent-select" required>
+                    <option value="">اختر القسم الرئيسي...</option>
+                </select>
+                
+                <div class="flex gap-2">
+                    <div class="w-2/3">
+                         <label class="text-[10px] text-zinc-500">اسم الفئة</label>
+                        <input type="text" id="sub-name" placeholder="مثال: قمصان" required>
+                    </div>
+                    <div class="w-1/3">
+                         <label class="text-[10px] text-zinc-500">الترتيب</label>
+                        <input type="number" id="sub-order" placeholder="1" class="text-center">
+                    </div>
+                </div>
+                
+                <label class="text-[10px] text-zinc-500">رابط الصورة</label>
+                <input type="url" id="sub-image" placeholder="https://..." required>
+                
+                <button type="submit" id="btn-sub-submit" class="btn-rust bg-zinc-800 hover:bg-zinc-700 text-sm mt-2">
+                    <i class="fas fa-plus ml-1"></i> إضافة الفئة
+                </button>
+                <button type="button" onclick="cancelSubEdit()" id="btn-cancel-sub" class="hidden w-full mt-2 text-xs text-zinc-500 hover:text-white">إلغاء التعديل</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="overflow-x-auto pb-20">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th class="w-16 text-center">ت</th>
+                    <th class="w-1/4">القسم الرئيسي</th>
+                    <th class="w-24 text-center">تحكم</th>
+                    <th>الفئات الفرعية (المرتبطة)</th>
+                </tr>
+            </thead>
+            <tbody id="categories-table-body">
+                <tr><td colspan="4" class="text-center py-8 text-zinc-600">جاري تحميل البيانات...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, updateDoc, deleteDoc, doc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyCyEE_ZhEy3nHCnsTbc_NTomf4mynaCNhk",
+          authDomain: "style-family-store.firebaseapp.com",
+          projectId: "style-family-store",
+          storageBucket: "style-family-store.firebasestorage.app",
+          messagingSenderId: "762312513255",
+          appId: "1:762312513255:web:1097f9c2446a7fd1bdb442"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // ==========================
+        // 1. منطق الأقسام الرئيسية (Main)
+        // ==========================
+        document.getElementById('form-main').onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-main-submit');
+            const originalText = btn.innerHTML;
+            const isEdit = document.getElementById('main-id').value !== "";
+            
+            btn.innerHTML = 'جاري...'; btn.disabled = true;
+
+            const data = {
+                name: document.getElementById('main-name').value,
+                order: parseInt(document.getElementById('main-order').value) || 99,
+                type: "MAIN",
+                updatedAt: serverTimestamp()
+            };
+            if(!isEdit) data.createdAt = serverTimestamp();
+
+            try {
+                if (isEdit) {
+                    await updateDoc(doc(db, "categories", document.getElementById('main-id').value), data);
+                    alert("✅ تم تعديل القسم الرئيسي");
+                    cancelMainEdit();
+                } else {
+                    await addDoc(collection(db, "categories"), data);
+                    alert("✅ تم إضافة القسم الرئيسي");
+                    document.getElementById('form-main').reset();
+                }
+                loadAllData();
+            } catch(err) { alert("خطأ: " + err.message); }
+            btn.innerHTML = originalText; btn.disabled = false;
+        };
+
+        window.editMainCat = (id, name, order) => {
+            document.getElementById('main-id').value = id;
+            document.getElementById('main-name').value = name;
+            document.getElementById('main-order').value = order;
+            
+            const btn = document.getElementById('btn-main-submit');
+            btn.innerHTML = '<i class="fas fa-save"></i> حفظ التعديل';
+            btn.classList.add('editing');
+            document.getElementById('main-edit-indicator').classList.remove('hidden');
+            document.getElementById('btn-cancel-main').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.cancelMainEdit = () => {
+            document.getElementById('form-main').reset();
+            document.getElementById('main-id').value = "";
+            const btn = document.getElementById('btn-main-submit');
+            btn.innerHTML = '<i class="fas fa-plus ml-1"></i> إضافة القسم';
+            btn.classList.remove('editing');
+            document.getElementById('main-edit-indicator').classList.add('hidden');
+            document.getElementById('btn-cancel-main').classList.add('hidden');
+        };
+
+        window.deleteMainCat = async (id) => {
+            if(confirm("حذف القسم الرئيسي سيخفي جميع فئاته. هل أنت متأكد؟")) {
+                await deleteDoc(doc(db, "categories", id));
+                loadAllData();
+            }
+        };
+
+
+        // ==========================
+        // 2. منطق الفئات الفرعية (Sub)
+        // ==========================
+        document.getElementById('form-sub').onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-sub-submit');
+            const originalText = btn.innerHTML;
+            const subId = document.getElementById('sub-id').value;
+            
+            if(!document.getElementById('parent-select').value) {
+                alert("يجب اختيار قسم رئيسي!"); return;
+            }
+
+            btn.innerHTML = 'جاري...'; btn.disabled = true;
+
+            const data = {
+                parent_id: document.getElementById('parent-select').value,
+                name: document.getElementById('sub-name').value,
+                image: document.getElementById('sub-image').value,
+                order: parseInt(document.getElementById('sub-order').value) || 1,
+                type: "SUB",
+                updatedAt: serverTimestamp()
+            };
+            if(!subId) data.createdAt = serverTimestamp();
+
+            try {
+                if (subId) {
+                    await updateDoc(doc(db, "categories", subId), data);
+                    alert("✅ تم تحديث الفئة بنجاح");
+                    cancelSubEdit();
+                } else {
+                    await addDoc(collection(db, "categories"), data);
+                    alert("✅ تم إضافة الفئة");
+                    // لا نفرغ كل الحقول لتسهيل إضافة فئة أخرى لنفس القسم
+                    document.getElementById('sub-name').value = '';
+                    document.getElementById('sub-image').value = '';
+                    document.getElementById('sub-order').value = '';
+                }
+                loadAllData();
+            } catch(e) { alert("خطأ: " + e.message); }
+            btn.innerHTML = originalText; btn.disabled = false;
+        };
+
+        // دالة تفعيل تعديل الفئة الفرعية
+        window.editSubCat = (id, name, image, parentId, order) => {
+            document.getElementById('sub-id').value = id;
+            document.getElementById('sub-name').value = name;
+            document.getElementById('sub-image').value = image;
+            document.getElementById('sub-order').value = order || 1;
+            document.getElementById('parent-select').value = parentId;
+
+            const btn = document.getElementById('btn-sub-submit');
+            btn.innerHTML = '<i class="fas fa-sync"></i> تحديث الفئة';
+            btn.classList.add('editing');
+            
+            document.getElementById('sub-edit-indicator').classList.remove('hidden');
+            document.getElementById('btn-cancel-sub').classList.remove('hidden');
+            
+            // وميض للبطاقة للفت الانتباه
+            document.getElementById('form-sub').parentElement.classList.add('border-yellow-500');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.cancelSubEdit = () => {
+            document.getElementById('form-sub').reset();
+            document.getElementById('sub-id').value = "";
+            
+            const btn = document.getElementById('btn-sub-submit');
+            btn.innerHTML = '<i class="fas fa-plus ml-1"></i> إضافة الفئة';
+            btn.classList.remove('editing');
+            
+            document.getElementById('sub-edit-indicator').classList.add('hidden');
+            document.getElementById('btn-cancel-sub').classList.add('hidden');
+            document.getElementById('form-sub').parentElement.classList.remove('border-yellow-500');
+        };
+
+        window.deleteSubCat = async (id) => {
+            if(confirm("حذف هذه الفئة نهائياً؟")) {
+                await deleteDoc(doc(db, "categories", id));
+                loadAllData();
+            }
+        };
+
+        window.setParentForSub = (parentId) => {
+            cancelSubEdit(); // تأكد من أننا لسنا في وضع تعديل
+            document.getElementById('parent-select').value = parentId;
+            document.getElementById('sub-name').focus();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+
+        // ==========================
+        // 3. جلب وعرض البيانات
+        // ==========================
+        async function loadAllData() {
+            const tbody = document.getElementById('categories-table-body');
+            const parentSelect = document.getElementById('parent-select');
+            
+            // نحفظ القيمة المحددة حالياً في القائمة المنسدلة قبل إعادة الرسم
+            const currentSelectedParent = parentSelect.value;
+
+            try {
+                const q = query(collection(db, "categories"), orderBy("createdAt", "desc"));
+                const snapshot = await getDocs(q);
+                
+                let mains = [];
+                let subs = [];
+
+                snapshot.forEach(doc => {
+                    const d = doc.data();
+                    d.id = doc.id;
+                    if(d.type === 'MAIN') mains.push(d);
+                    else if(d.type === 'SUB') subs.push(d);
+                });
+
+                // ترتيب
+                mains.sort((a, b) => (a.order || 0) - (b.order || 0));
+                subs.sort((a, b) => (a.order || 0) - (b.order || 0));
+
+                // تعبئة القائمة المنسدلة
+                parentSelect.innerHTML = '<option value="">اختر القسم الرئيسي...</option>';
+                mains.forEach(m => {
+                    parentSelect.innerHTML += `<option value="${m.id}">${m.name}</option>`;
+                });
+                // إعادة القيمة المحددة إذا كانت موجودة
+                if(currentSelectedParent) parentSelect.value = currentSelectedParent;
+
+                // رسم الجدول
+                if(mains.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="text-center py-8 text-zinc-500">لا توجد أقسام.. أضف أول قسم!</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = '';
+                mains.forEach(main => {
+                    const mySubs = subs.filter(s => s.parent_id === main.id);
+                    
+                    let subsHTML = '';
+                    mySubs.forEach(s => {
+                        // هنا نمرر البيانات لدالة التعديل عند الضغط على القلم
+                        // لاحظ استخدام الـ quotes بعناية للنصوص
+                        subsHTML += `
+                            <div class="sub-chip group">
+                                <img src="${s.image}" onerror="this.src='https://via.placeholder.com/20'">
+                                <span class="mx-1 font-bold text-white">${s.name}</span>
+                                <span class="text-[9px] text-zinc-500 mr-1">(${s.order || '-'})</span>
+                                
+                                <div class="sub-actions border-r border-zinc-700 pr-1 mr-1">
+                                    <div onclick="editSubCat('${s.id}', '${s.name}', '${s.image}', '${main.id}', '${s.order || 1}')" 
+                                         class="sub-btn edit" title="تعديل">
+                                        <i class="fas fa-pen"></i>
+                                    </div>
+                                    <div onclick="deleteSubCat('${s.id}')" 
+                                         class="sub-btn del" title="حذف">
+                                        <i class="fas fa-times"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+
+                    const addSubBtn = `<div onclick="setParentForSub('${main.id}')" title="إضافة فئة هنا" class="add-sub-mini hover:scale-110 transition-transform"><i class="fas fa-plus"></i></div>`;
+
+                    const row = `
+                        <tr class="row-card hover:bg-white/5 transition duration-300">
+                            <td class="text-center font-bold text-[#c25d33]">${main.order || '-'}</td>
+                            <td class="font-bold text-white">${main.name}</td>
+                            <td class="text-center">
+                                <button onclick="editMainCat('${main.id}', '${main.name}', '${main.order}')" class="action-btn edit"><i class="fas fa-pen"></i></button>
+                                <button onclick="deleteMainCat('${main.id}')" class="action-btn delete"><i class="fas fa-trash"></i></button>
+                            </td>
+                            <td>
+                                <div class="flex flex-wrap items-center gap-1">
+                                    ${addSubBtn}
+                                    ${subsHTML}
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                    tbody.innerHTML += row;
+                });
+
+            } catch (err) { console.error(err); }
+        }
+
+        loadAllData();
+    </script>
+</body>
+</html>
